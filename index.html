@@ -1330,32 +1330,6 @@ footer {
   font: 550 12px var(--num);
 }
 
-.protection { padding-bottom: 42px; }
-.subtitle, .footnote { color: var(--soft); font-size: 13px; margin-top: 8px; }
-.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.metrics article { padding: 17px 20px; border: 1px solid var(--stroke); background: var(--panel); border-radius: 9px; }
-.metrics h2, .clocks span { color: var(--soft); font-size: 12px; font-weight: 500; }
-.metrics strong { display: block; font: 600 31px/1.4 var(--num); }
-.metrics .service { font-family: inherit; font-size: 22px; line-height: 1.9; }
-.protection .good { color: var(--lime); }
-.protection .bad { color: var(--red); }
-.clocks { display: flex; flex-wrap: wrap; gap: 12px 30px; padding: 13px 20px; margin-top: 12px; }
-.clocks div { display: flex; flex-direction: column; gap: 2px; }
-.clocks time { font-variant-numeric: tabular-nums; }
-.ledger { margin-top: 16px; padding: 15px 18px; }
-.ledger .unit { margin-left: auto; }
-.ledger .footnote { font-size: 12px; }
-.ledger td, .ledger th { text-align: left; }
-.ledger small { display: block; font: 11px/1.5 'Segoe UI', sans-serif; color: var(--muted); }
-.ledger .orderid { overflow-wrap: anywhere; white-space: normal; min-width: 138px; max-width: 230px; font: 12px/1.5 'Consolas', monospace; }
-.ledger td.empty { text-align: center; font-weight: normal; }
-@media (max-width: 700px) {
-  .metrics { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .metrics article, .ledger { padding: 12px; }
-  .protection .pagehead { align-items: start; flex-direction: column; }
-  .protection .clock { align-items: start; }
-}
-
 
 #gate{min-height:100svh}#gate .shell{max-width:1510px}#gate .pagehead{padding:clamp(26px,4vh,54px) 0 24px}
 #gate .top .simtag{border-color:#405237;color:var(--lime);background:#1d271b}
@@ -1383,23 +1357,1643 @@ footer {
 .access-form{padding:clamp(22px,2.4vw,40px);display:flex;flex-direction:column;justify-content:center}
 #auth-frame{display:block;width:100%;height:420px;border:0}#notice{color:var(--muted);font-size:13px}#notice:empty{display:none}
 #gate .form-action{align-self:flex-start;margin-top:8px}.owner-menu{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1rem 0}.owner-menu button{font:inherit;cursor:pointer}
-#events{max-height:32rem;overflow:auto}#events p{margin:.55em 0}#gate [hidden],#gate[hidden],#account[hidden]{display:none}
+#events{max-height:32rem;overflow:auto}#events p{margin:.55em 0}#gate [hidden],#gate[hidden],#workbench-root[hidden]{display:none}
 @media(min-width:761px) and (max-height:740px){#gate .pagehead{padding:22px 0 15px}.access-form{padding:20px 26px}.map-board{padding-block:30px}}
 @media(max-width:930px){.access-grid{grid-template-columns:minmax(0,1.3fr) minmax(295px,1fr);gap:12px}.map-board{padding-inline:12px}.node-map{--gx:13px}.map-node{padding:10px 7px}.map-node .node-title{gap:4px}}
 @media(max-width:760px){.access-grid{grid-template-columns:1fr}.access-form{grid-row:1}.map-head{padding:12px}.map-board{padding:24px 12px}.map-tabs button{padding:5px 8px}#gate .clock{display:none}.map-node .node-icon{width:20px;height:20px}}
+
+.login-shell{min-height:calc(88svh - 60px);display:grid;place-items:center;padding:32px 18px}
+.login-shell .access-form{width:min(100%,440px);box-sizing:border-box;padding:32px}
+#workbench-root .owner-buttons{display:flex;align-items:center;gap:8px}.owner-buttons button{white-space:nowrap}
+#map-details{margin:12px 0}#map-details .access-map{border:0}
+#demo-toggle[aria-checked=true]{color:var(--lime);border-color:#6a8551;background:#22301e}
+#demo-toggle{white-space:nowrap}.demo-note{font-size:13px;color:var(--soft)}
+#ledger-dialog{color:var(--ink);background:var(--bg);width:min(94vw,1360px);max-height:90vh;border:1px solid var(--stroke);border-radius:9px;padding:16px}
+#ledger-dialog::backdrop{background:#070a0dcd}#ledger-dialog form{display:flex;justify-content:flex-end}
 </style></head><body>
 <div id="gate">
   <header class="top"><div class="shell toprow"><span class="brand"><i class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b></i>QuantBot</span><div class="conn"><span class="simtag">模拟账户</span></div></div></header>
-  <main class="shell"><div class="pagehead"><div><p class="crumb">币安 USDⓈ-M 永续合约</p><h1>模拟交易工作台</h1></div><div class="clock"><span>UTC 时钟</span><time id="gate-clock">—</time></div></div>
-    <div class="access-grid"><section class="access-map" aria-label="策略工作流">
+  <main class="login-shell"><section class="access-form" aria-label="账户访问"><div id="auth-slot"></div><p id="notice" role="status">正在连接模拟账户…</p>
+      <button class="form-action minor" hidden id="retry">重新连接</button><button class="form-action minor" hidden id="cancel">返回账户</button></section></main>
+</div><div id="workbench-root" hidden></div>
+<template id="stage-map"><section class="access-map" aria-label="策略工作流">
       <div class="map-head"><div class="panel-title"><i class="workflow-glyph" aria-hidden="true">⌘</i><h2>策略工作流</h2></div>
         <div class="map-tabs" role="group" aria-label="交易体系"><button type="button" data-book="crypto" aria-pressed="true">加密永续</button><button type="button" data-book="commodity" aria-pressed="false">能源与金属</button></div></div>
       <div class="map-board"><div class="node-map" id="gate-nodes" aria-label="选择节点查看输入输出"></div></div>
-      <div class="map-details" aria-live="polite"><strong id="gate-stage"></strong><dl><dt>输入</dt><dd id="gate-input"></dd><dt>输出</dt><dd id="gate-output"></dd></dl></div>
-    </section><section class="access-form" aria-label="账户访问"><div id="auth-slot"></div><p id="notice" role="status">正在连接模拟账户…</p>
-      <button class="form-action minor" hidden id="retry">重新连接</button><button class="form-action minor" hidden id="cancel">返回账户</button></section></div></main>
-</div><div id="account" hidden></div>
+      <div class="map-details" aria-live="polite"><strong id="gate-stage"></strong><dl><dt>输入</dt><dd id="gate-input"></dd><dt>输出</dt><dd id="gate-output"></dd><dt>最近记录</dt><dd id="stage-activity">等待读取</dd></dl></div>
+    </section></template>
 <template id="paper-view">
+    <header class="top">
+      <div class="shell toprow">
+        <a href="#account" class="brand" aria-label="QuantBot 模拟账户"
+          ><i class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b></i>QuantBot</a
+        >
+        <nav aria-label="工作台导航">
+          <a href="#flow">工作流</a><a href="#account">账户</a><a href="#positions">持仓</a
+          ><a href="#trace">日志</a>
+        </nav>
+        <div class="owner-buttons">
+        <button class="minor" id="password-link">修改密码</button>
+        <button class="minor" id="signout">退出</button></div><div class="conn">
+          <i id="lamp"></i><span id="connection">连接中</span><span class="simtag">模拟账户</span>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <div class="pagehead">
+        <div>
+          <p class="crumb">币安 USDT 永续合约</p>
+          <h1>模拟交易工作台</h1>
+        </div>
+        <div class="clock">
+          <span id="clockLabel">回放时钟 · UTC</span><time id="clock">—</time>
+        </div>
+      </div>
+      <section class="controls" aria-label="行情与扫描设置">
+        <div class="seg" role="group" aria-label="行情模式">
+          <button id="history" disabled aria-pressed="false">历史回放</button
+          ><button id="live" aria-pressed="false" title="查看持久模拟账户的真实行情、仓位与条件单">实时行情</button>
+        </div>
+        <a id="protectedLedger" class="minor" href="#ledger-dialog" target="_blank" rel="noopener"
+          title="查看实时保护账户的仓位、止损单和成交记录">策略信号账本</a>
+        <label id="rangeBox"
+          >区间<select id="range" aria-label="历史区间">
+            <option value="review">验证期</option>
+            <option value="year">全年</option>
+          </select></label
+        >
+        <label>交易策略<select id="scanMinutes" aria-label="交易策略" disabled>
+          <option value="">正在读取策略</option>
+        </select></label>
+        <label id="responseModelBox" hidden>反应确认<select id="responseModel" aria-label="反应确认">
+          <option value="baseline">沿用所选工作台策略仓位</option>
+            <option value="commodity_half">能源金属弱确认 · 风险减半</option>
+        </select></label>
+        <label id="speedBox">回放速度<select id="speed" aria-label="回放速度"></select></label>
+        <button type="button" class="minor" id="demo-toggle"
+        role="switch" aria-checked="false" disabled>正在读取模拟盘开关</button><div class="play">
+          <span id="status" class="state">连接中</span
+          ><button id="primary" class="primary" disabled>启动</button
+          ><button id="reset" class="minor" disabled>重置</button>
+        </div>
+      </section>
+      <span class="demo-note" id="switch-message" role="status"></span><p id="modeNote" class="mode-note" hidden></p>
+      <a class="minor" id="referenceReport" href="/research/baseline/" hidden>研究基准与逐笔回放 ↗</a>
+      <a id="archiveUpgrade" class="alert" href="http://127.0.0.1:8776/" target="_blank" rel="noopener" hidden>打开带保护单的工作台 ↗</a>
+      <div id="errorBox" class="alert" role="status" hidden></div>
+      <section class="panel workflow" id="flow">
+        <div class="workflow-head">
+          <div class="panel-title">
+            <i class="workflow-glyph" aria-hidden="true">⌘</i>
+            <h2>策略工作流</h2>
+          </div>
+          <div class="workflow-tools">
+            <span id="flowMode">等待行情</span
+            ><button id="canvasLeft" aria-label="向左查看节点">‹</button
+            ><button id="canvasRight" aria-label="向右查看节点">›</button>
+          </div>
+        </div>
+        <div
+          id="diagramViewport"
+          class="diagram-viewport"
+          tabindex="0"
+          aria-label="处理链路，可左右滚动"
+        >
+          <div class="diagram" id="diagram">
+            <canvas id="wires" aria-hidden="true"></canvas
+            ><canvas id="handoffs" aria-hidden="true"></canvas>
+            <div id="lanes"></div>
+          </div>
+        </div>
+        <div class="workflow-foot">
+          <span id="flowLatest">等待首个扫描事件</span><a href="#trace">查看运行日志 ↓</a>
+        </div>
+      </section>
+      <details id="map-details" class="panel scan-panel">
+        <summary><span class="panel-title"><h2>节点输入与输出</h2></span><span>Scanner → Ledger</span><i>⌄</i></summary>
+        </details><details id="scanPanel" class="panel scan-panel">
+        <summary>
+          <span class="panel-title"><h2>扫描清单</h2></span
+          ><span id="scanScope">过去 24 小时已扫描合约</span><i aria-hidden="true">⌄</i>
+        </summary>
+        <div class="scan-content">
+          <p id="scanCadence" class="scan-cadence"></p>
+          <div class="scan-tools">
+            <input
+              id="scanQuery"
+              type="search"
+              aria-label="搜索合约代码"
+              placeholder="搜索合约，例如 BTCUSDT"
+            />
+            <select id="scanFilter" aria-label="清单范围">
+              <option value="all">全部合约</option>
+              <option value="crypto">加密合约</option>
+              <option value="commodity">能源与金属</option>
+              <option value="equity">美股合约</option>
+              <option value="excluded">已排除</option>
+            </select>
+            <button id="scanRefresh" class="minor">刷新</button
+            ><span id="scanCount" aria-live="polite"></span>
+          </div>
+          <div class="scan-list">
+            <table>
+              <thead>
+                <tr>
+                  <th>合约</th>
+                  <th>体系</th>
+                  <th>扫描结果</th>
+                  <th>原因</th>
+                  <th>时间 · UTC</th>
+                  <th>事件</th>
+                </tr>
+              </thead>
+              <tbody id="scanRows"></tbody>
+            </table>
+          </div>
+          <p id="scanMsg" class="empty" role="status">正在读取清单…</p>
+          <div class="scan-pages">
+            <span id="scanPage"></span><button id="scanPrev" class="minor" disabled>上一页</button
+            ><button id="scanNext" class="minor" disabled>下一页</button>
+          </div>
+        </div>
+      </details>
+      <details hidden id="earningsPanel" class="panel scan-panel">
+        <summary><span class="panel-title"><h2>美股业绩公告</h2></span><span id="earningsScope">财报与交易依据</span></summary>
+        <div class="scan-content">
+          <p id="earningsHealth" class="scan-cadence" role="status"></p>
+          <section id="earningsCalendar" hidden>
+            <h3>预计发布 · 美东日期</h3>
+            <div id="scheduledReports" class="earnings-dates"></div>
+          </section>
+          <div class="table-scroll"><table><thead><tr>
+            <th>美股合约</th><th>财季截止</th><th>本季 / 去年同期营收</th><th>营收同比</th><th>本季 / 去年同期营业利润</th><th>业绩判断</th><th>监管原文</th>
+          </tr></thead><tbody id="earningsRows"></tbody></table></div>
+          <p id="earningsEmpty" class="empty">等待公告数据</p>
+        </div>
+      </details>
+      <details id="exchangePanel" class="panel scan-panel">
+        <summary><span class="panel-title"><h2>币安订单执行</h2></span><span id="exchangeScope">读取执行状态</span></summary>
+        <div class="scan-content">
+          <p class="scan-cadence">币安模拟盘返回成交回执后显示订单号。跳过的信号可以在备注中查看原因。</p>
+          <p id="exchangeHealth" class="scan-cadence" role="status"></p>
+          <div class="table-scroll"><table><thead><tr><th>币安订单号</th><th>合约</th><th>体系</th><th>订单状态</th><th>数量</th><th>保护止损</th><th>止盈</th><th>备注</th></tr></thead><tbody id="exchangeRows"></tbody></table></div>
+          <p id="exchangeEmpty" class="empty">等待首个策略信号</p>
+        </div>
+      </details>
+      <section class="overview" id="account">
+        <article class="panel chartbox">
+          <div class="panel-title">
+            <h2>币安模拟盘账户</h2>
+            <span class="unit">总净值 · USDT</span>
+            <div class="chart-switch">
+              <button data-series="equity" aria-pressed="true">净值</button
+              ><button data-series="margin" aria-pressed="false">保证金</button>
+            </div>
+          </div>
+          <div class="net">
+            <strong id="equity">—</strong><span id="return">—</span
+            ><small>接入净值 <b id="initial">—</b> USDT</small>
+          </div>
+          <div class="chart" id="chartArea">
+            <canvas id="chart" aria-label="账户权益时间曲线" tabindex="0"></canvas>
+            <div id="chartTip" class="tip" hidden></div>
+            <div id="chartEmpty" class="chart-empty">等待账户净值数据</div>
+          </div>
+          <div class="financial">
+            <div><small>接入以来净值变化</small><strong id="pnl">—</strong></div>
+            <div><small>可用资金</small><strong id="available">—</strong></div>
+            <div><small>占用保证金</small><strong id="margin">—</strong></div>
+            <div><small>委托预留</small><strong id="reserved">—</strong></div>
+            <div><small>未实现盈亏</small><strong id="unrealized">—</strong></div>
+          </div>
+        </article>
+        <aside class="panel books">
+          <div class="panel-title">
+            <h2>策略信号账本</h2>
+            <span class="booknum" id="bookCount"></span>
+          </div>
+          <div id="books"></div>
+          <div class="bookfoot">
+            <span>钱包余额 <b id="cash">—</b></span
+            ><span>已实现交易盈亏 <b id="realized">—</b></span
+            ><span>累计手续费 <b id="fees">—</b></span
+            ><span>净资金费 <b id="funding">—</b></span>
+          </div>
+        </aside>
+      </section>
+      <section id="positions" class="panel pos">
+        <div class="panel-title">
+          <h2>当前持仓</h2>
+          <span id="posCount" class="count">0</span><span id="posScope" class="rightmuted">按标记价格盯市</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>合约</th>
+                <th>体系</th>
+                <th>方向</th>
+                <th>数量</th>
+                <th>入场价</th>
+                <th>标记价</th>
+                <th>保护止损</th>
+                <th>占用保证金</th>
+                <th>未实现盈亏</th>
+                <th>止盈方式</th>
+                <th>下次复核 / 委托到达 UTC</th>
+              </tr>
+            </thead>
+            <tbody id="posBody"></tbody>
+          </table>
+        </div>
+        <p id="posEmpty" class="empty">等待持仓数据</p>
+      </section>
+      <section id="trace" class="panel flows">
+        <div class="panel-title">
+          <h2>运行日志</h2>
+          <span id="eventCount" class="count">0</span>
+          <div class="botfilter">
+            <label for="botFilter">体系</label
+            ><select id="botFilter">
+              <option value="">全部体系</option>
+              <option value="crypto">加密合约</option>
+              <option value="commodity">能源与金属</option>
+              <option value="equity">美股合约</option>
+            </select>
+          </div>
+        </div>
+        <div id="stages" class="stages" role="group" aria-label="按决策阶段筛选"></div>
+        <div class="events-toolbar">
+          <span id="filterLabel">全部事件</span
+          ><button id="clearFilters" class="textbtn" hidden>清除筛选</button
+          ><button id="older" class="textbtn">冻结列表</button>
+        </div>
+        <div class="event-grid">
+          <div id="eventRows" class="event-rows" aria-label="按时间倒序的事件"></div>
+          <aside class="detail" aria-label="事件详情">
+            <div class="detail-title">事件详情</div>
+            <div id="detail"></div>
+          </aside>
+        </div>
+      </section>
+      <footer>
+        <span id="source">行情来源 · 等待连接</span><span id="heartbeat">最近心跳 · —</span>
+      </footer>
+    </main>
+  <dialog id="ledger-dialog"><form method="dialog"><button class="minor">返回工作台</button></form><div id="ledger-content"></div></dialog></template><template id="ledger-view"><style>:root {
+  color-scheme: dark;
+  --bg: #0e1114;
+  --panel: #15191d;
+  --raised: #20262b;
+  --stroke: #2b3237;
+  --ink: #f1f4f2;
+  --soft: #a8b0b2;
+  --muted: #899397;
+  --lime: #c6f782;
+  --red: #ff938d;
+  --teal: #67d4ce;
+  --num: 'Barlow', 'Segoe UI', Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 20px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.5 'Inter',
+    'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+}
+button,
+select {
+  font: inherit;
+}
+button,
+a,
+select,
+canvas:focus-visible {
+  outline-offset: 3px;
+}
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--lime);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  cursor: pointer;
+}
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+button {
+  border: 0;
+}
+button,
+select {
+  color: var(--ink);
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.13);
+}
+.shell {
+  max-width: 1480px;
+  margin: auto;
+  padding: 0 clamp(16px, 3.6vw, 58px);
+}
+.top {
+  border-bottom: 1px solid var(--stroke);
+  background: #111518;
+}
+.toprow {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 50px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 23px/1 var(--num);
+  letter-spacing: -1.3px;
+}
+.logo {
+  height: 24px;
+  width: 24px;
+  background: var(--lime);
+  border-radius: 5px;
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  align-items: center;
+}
+.logo b {
+  width: 2px;
+  background: #172319;
+  border-radius: 2px;
+  height: 7px;
+  transform: skewY(-17deg);
+}
+.logo b:nth-child(2) {
+  height: 12px;
+}
+.logo b:nth-child(3) {
+  height: 16px;
+}
+.logo b:last-child {
+  height: 10px;
+}
+.top nav {
+  display: flex;
+  gap: 24px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.top nav a:hover {
+  color: #fff;
+}
+.conn,
+.play,
+.seg,
+.chart-switch,
+.panel-title,
+.botfilter {
+  display: flex;
+  align-items: center;
+}
+.conn {
+  margin-left: auto;
+  gap: 7px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.conn i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9e8951;
+}
+.conn i.ok {
+  background: var(--lime);
+  box-shadow: 0 0 7px #c6f78244;
+}
+.conn i.bad {
+  background: var(--red);
+}
+.simtag,
+.booknum,
+.unit {
+  color: var(--soft);
+  font-size: 11px;
+}
+.simtag {
+  padding: 3px 8px;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  margin-left: 8px;
+}
+.pagehead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 30px 0 20px;
+}
+.crumb,
+.clock span,
+.rightmuted,
+.events-toolbar,
+.bookfoot,
+.botfilter label,
+.panel-title .unit {
+  color: var(--muted);
+  font-size: 12px;
+}
+.crumb {
+  margin: 0 0 4px;
+  letter-spacing: 0.04em;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 35px);
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.05em;
+}
+.clock {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 2px;
+}
+.clock time {
+  font-family: var(--num);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+  min-height: 55px;
+  padding: 10px 13px;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  background: var(--panel);
+}
+.seg {
+  padding: 3px;
+  background: #0d1114;
+  border: 1px solid #272e32;
+  border-radius: 6px;
+  gap: 2px;
+}
+.seg button,
+.chart-switch button,
+.minor {
+  padding: 5px 11px;
+  background: transparent;
+  color: var(--soft);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.seg button[aria-pressed='true'] {
+  color: var(--ink);
+  background: #30373b;
+}
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+select {
+  padding: 5px 25px 5px 9px;
+  background: #1b2125;
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
+  font-size: 12px;
+  max-width: 100%;
+  min-height: 29px;
+}
+.play {
+  gap: 8px;
+  margin-left: auto;
+}
+.state {
+  color: var(--soft);
+  font-size: 12px;
+  margin-right: 5px;
+}
+.primary {
+  padding: 6px 15px;
+  background: var(--lime);
+  color: #192016;
+  border-radius: 5px;
+  font-weight: 650;
+}
+.minor {
+  border: 1px solid var(--stroke);
+  background: #202529;
+}
+.alert {
+  margin-bottom: 14px;
+  background: #322520;
+  border: 1px solid #734e3d;
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: #efc6b9;
+}
+.mode-note {
+  margin: -7px 0 15px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.quote-cell { white-space: pre-line; font-variant-numeric: tabular-nums; }
+.stale-quote { color: var(--red); }
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(270px, 0.85fr);
+  gap: 15px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.panel-title {
+  min-height: 30px;
+  gap: 9px;
+}
+.panel-title h2 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.unit {
+  font-family: var(--num);
+}
+.chartbox,
+.books,
+.pos,
+.flows {
+  padding: 18px 20px;
+}
+.chart-switch,
+.botfilter,
+.rightmuted,
+.booknum {
+  margin-left: auto;
+}
+.chart-switch {
+  gap: 2px;
+}
+.chart-switch button {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.chart-switch button[aria-pressed='true'] {
+  background: #2b343a;
+  color: var(--ink);
+}
+.net {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  padding: 7px 0 0;
+}
+.net > strong {
+  font: 600 clamp(32px, 3.9vw, 54px) / 1.22 var(--num);
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.net > span {
+  font: 600 14px var(--num);
+}
+.positive {
+  color: var(--lime) !important;
+}
+.negative {
+  color: var(--red) !important;
+}
+.chart {
+  height: 169px;
+  position: relative;
+  margin: 5px 0 9px;
+}
+.chart canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tip {
+  position: absolute;
+  border: 1px solid var(--stroke);
+  border-radius: 5px;
+  padding: 5px 8px;
+  background: #20292bee;
+  color: #e9f1e5;
+  pointer-events: none;
+  font: 12px var(--num);
+  z-index: 2;
+}
+.financial {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  border-top: 1px solid var(--stroke);
+  padding-top: 13px;
+}
+.financial small,
+.bookstats small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.financial strong,
+.bookstats strong {
+  font: 600 16px/1.6 var(--num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.books {
+  display: flex;
+  flex-direction: column;
+}
+.books #books {
+  display: grid;
+  gap: 10px;
+  margin: 11px 0;
+}
+.book {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--stroke);
+  padding: 12px 13px;
+  border-radius: 7px;
+  background: #1b2024;
+}
+.book.selected {
+  border-color: var(--lime);
+}
+.bookhead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bookhead i {
+  height: 8px;
+  width: 8px;
+  background: var(--lime);
+  border-radius: 2px;
+}
+.book.commodity .bookhead i {
+  background: var(--teal);
+}
+.book.equity .bookhead i {
+  background: #c1a0ee;
+}
+.lane[hidden], .book[hidden] {
+  display: none;
+}
+.bookhead strong {
+  font-size: 14px;
+}
+.bookhead em {
+  font: 600 13px var(--num);
+  margin-left: auto;
+}
+.bookstats {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+}
+.bookstats strong {
+  font-size: 15px;
+}
+.bookmeta {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.bookfoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  justify-content: space-between;
+  border-top: 1px solid var(--stroke);
+  padding-top: 8px;
+  margin-top: auto;
+}
+.bookfoot b {
+  font: 500 12px var(--num);
+  color: var(--soft);
+}
+.pos,
+.flows {
+  margin-top: 15px;
+}
+.count {
+  background: var(--raised);
+  color: #c6cdcc;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  min-width: 20px;
+  padding: 0 5px;
+  text-align: center;
+  font: 12px/18px var(--num);
+}
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  margin-top: 9px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font: 13px var(--num);
+}
+td,
+th {
+  text-align: right;
+  padding: 9px 8px;
+}
+th {
+  color: var(--muted);
+  font:
+    11px 'Microsoft YaHei',
+    sans-serif;
+  border-bottom: 1px solid var(--stroke);
+  background: #191e22;
+}
+td {
+  border-bottom: 1px solid #252b2f;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+td:first-child {
+  font-weight: 600;
+}
+.empty {
+  text-align: center;
+  padding: 16px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.botfilter {
+  gap: 8px;
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 14px 0 10px;
+  gap: 9px;
+}
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #1c2226;
+  border: 1px solid var(--stroke);
+}
+.stage i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #62716b;
+}
+.stage.has i {
+  background: #8fbb7c;
+}
+.stage[aria-pressed='true'] {
+  border-color: #96c266;
+  background: #273024;
+}
+.stage b {
+  font: 600 14px var(--num);
+  letter-spacing: 0.01em;
+}
+.stage small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.events-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 7px 0;
+}
+.textbtn {
+  background: transparent;
+  color: var(--soft);
+  font-size: 12px;
+  padding: 3px;
+}
+.textbtn:hover {
+  color: var(--lime);
+}
+#older {
+  margin-left: auto;
+}
+.event-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(235px, 0.75fr);
+  gap: 16px;
+  border-top: 1px solid var(--stroke);
+  padding-top: 9px;
+}
+.event-rows {
+  height: 247px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.event {
+  padding: 8px 5px;
+  display: grid;
+  grid-template-columns: 69px 68px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid #242b30;
+  background: transparent;
+  border-radius: 3px;
+}
+.event.selected {
+  background: #222d26;
+}
+.event time,
+.stagebadge {
+  font: 12px/1.6 var(--num);
+}
+.event time {
+  color: var(--muted);
+}
+.stagebadge {
+  color: var(--teal);
+}
+.event .eventtext {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.eventtext b {
+  margin-right: 6px;
+  color: var(--ink);
+}
+.eventtext span {
+  color: var(--soft);
+}
+.detail {
+  background: #121619;
+  border: 1px solid #293033;
+  border-radius: 6px;
+  padding: 10px 12px;
+  max-height: 249px;
+  overflow: auto;
+}
+.detail-title {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.detail h3 {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.detail p,
+.detail small {
+  font-size: 12px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.detail dl {
+  display: grid;
+  grid-template-columns: minmax(62px, 0.65fr) minmax(0, 1.35fr);
+  gap: 4px 9px;
+  font-size: 11px;
+  margin: 10px 0;
+}
+.detail dt {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.detail pre {
+  overflow: auto;
+  font: 11px/1.5 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--soft);
+}
+.detail button {
+  margin: 4px 5px 4px 0;
+  background: #242d2a;
+  color: var(--lime);
+  padding: 3px 6px;
+  border: 1px solid var(--stroke);
+  border-radius: 3px;
+  font: 11px var(--num);
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 0 28px;
+  color: var(--muted);
+  font-size: 11px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  .overview {
+    grid-template-columns: minmax(0, 1.6fr) minmax(225px, 0.8fr);
+  }
+  .chartbox,
+  .books,
+  .pos,
+  .flows {
+    padding: 15px;
+  }
+  .stage {
+    padding: 8px;
+    gap: 5px;
+  }
+  .stage small {
+    display: none;
+  }
+  .controls {
+    gap: 6px 10px;
+  }
+  .financial strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .shell {
+    padding: 0 13px;
+  }
+  .toprow {
+    height: 50px;
+    gap: 15px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .top nav {
+    display: none;
+  }
+  .pagehead {
+    padding: 21px 0 14px;
+  }
+  .clock time {
+    font-size: 13px;
+  }
+  .clock span,
+  .crumb {
+    font-size: 10px;
+  }
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .books #books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .book {
+    padding: 9px;
+  }
+  .bookhead {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .bookhead em {
+    font-size: 12px;
+  }
+  .bookstats {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .bookstats strong {
+    font-size: 13px;
+  }
+  .financial {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .financial strong {
+    font-size: 13px;
+  }
+  .chart {
+    height: 157px;
+  }
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+  .event-rows {
+    height: 207px;
+  }
+  .detail {
+    max-height: 230px;
+  }
+  .controls {
+    padding: 9px;
+  }
+  .play {
+    margin-left: auto;
+  }
+  .stages {
+    gap: 4px;
+  }
+  .stage {
+    justify-content: center;
+    padding: 7px 1px;
+  }
+  .stage i {
+    display: none;
+  }
+  .stage b {
+    font-size: 11px;
+  }
+  .rightmuted {
+    font-size: 10px;
+  }
+  .event {
+    grid-template-columns: 59px 57px minmax(0, 1fr);
+  }
+  .net > strong {
+    font-size: 38px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+  .simtag {
+    margin-left: 2px;
+  }
+  .table-scroll table {
+    min-width: 575px;
+  }
+}
+@media (max-width: 390px) {
+  .bookhead em {
+    width: 100%;
+    margin-left: 0;
+  }
+  .clock time {
+    font-size: 11px;
+  }
+  .controls label {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+.workflow {
+  margin-bottom: 15px;
+}
+.workflow-head,
+.workflow-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 17px;
+}
+.workflow-head {
+  border-bottom: 1px solid var(--stroke);
+}
+.workflow-glyph {
+  color: #d7e0d7;
+  font-size: 20px;
+  font-style: normal;
+}
+.workflow-tools,
+.workflow-foot,
+.workflow-foot a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.workflow-tools button {
+  height: 23px;
+  width: 26px;
+  background: #222a2f;
+  color: var(--soft);
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  font-size: 18px;
+  line-height: 16px;
+}
+.workflow-tools span {
+  margin-right: 3px;
+}
+.workflow-foot {
+  padding: 8px 17px;
+  border-top: 1px solid var(--stroke);
+}
+.workflow-foot a {
+  color: var(--lime);
+  white-space: nowrap;
+}
+.diagram-viewport {
+  overflow-x: auto;
+  background-color: #101418;
+  background-image: radial-gradient(#41484d 0.8px, transparent 0.9px);
+  background-size: 16px 16px;
+  scrollbar-width: thin;
+}
+.diagram {
+  position: relative;
+  padding: 22px 18px;
+  min-width: 820px;
+  isolation: isolate;
+}
+.diagram #wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+#lanes {
+  display: grid;
+  gap: 25px;
+}
+.lane {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(83px, 0.7fr) repeat(5, minmax(111px, 1fr));
+  gap: clamp(13px, 2.1vw, 35px);
+}
+.lane-name {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 55px;
+  background: #1c2720;
+  border: 1px solid #4d6853;
+  border-radius: 6px;
+  padding: 8px 9px;
+  position: relative;
+}
+.lane-name.commodity {
+  background: #182628;
+  border-color: #3c6668;
+}
+.lane-name.equity {
+  background: #282337;
+  border-color: #69577f;
+}
+#earningsPanel h3 { font-size: 13px; margin: 4px 0 8px; }
+#earningsPanel td small, #exchangePanel td small { display: block; font-size: 11px; color: var(--muted); }
+#earningsPanel .earnings-dates { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 16px; }
+#earningsPanel .earnings-dates span { color: var(--soft); }
+#earningsPanel td a { color: var(--teal); }
+.lane-name b {
+  font-size: 12px;
+  color: #d7e6d8;
+}
+.lane-name span {
+  font: 11px var(--num);
+  color: #a0b3a5;
+}
+.lane-name::after,
+.node::before,
+.node::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  position: absolute;
+  top: calc(50% - 3px);
+  background: #86968d;
+  border: 1px solid #202622;
+}
+.node::before {
+  left: -4px;
+  background: var(--node);
+}
+.node::after,
+.lane-name::after {
+  right: -4px;
+}
+.node:last-child::after {
+  display: none;
+}
+.node {
+  --node: #86b2e3;
+  --tint: #1e2a35;
+  position: relative;
+  text-align: left;
+  min-width: 0;
+  background: linear-gradient(120deg, var(--tint), #1b2024 90%);
+  border: 1px solid color-mix(in srgb, var(--node) 48%, #293032);
+  border-radius: 8px;
+  padding: 10px 10px 8px;
+  box-shadow: 0 2px 7px #0006;
+}
+.node.analyst {
+  --node: #bb9cf2;
+  --tint: #2d2635;
+}
+.node.brain {
+  --node: #f3b67c;
+  --tint: #342a24;
+}
+.node.risk {
+  --node: #dc9bb8;
+  --tint: #35242e;
+}
+.node.executor {
+  --node: #8dd5ac;
+  --tint: #1c3228;
+}
+.node:nth-of-type(2),
+.node:nth-of-type(4) {
+  transform: translateY(6px);
+}
+.node[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--node),
+    0 0 15px color-mix(in srgb, var(--node) 24%, transparent);
+}
+.node-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--node);
+  font: 650 14px var(--num);
+}
+.node-icon {
+  font: 600 17px/1 var(--num);
+}
+.node-activity {
+  margin: 5px 0 3px;
+  display: block;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d1d6d5;
+}
+.node-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--muted);
+  font: 10px var(--num);
+}
+.diagram-viewport:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -3px;
+}
+.node.active .node-icon {
+  filter: drop-shadow(0 0 3px var(--node));
+}
+.stages .stage {
+  background: transparent;
+}
+.tracebuttons {
+  margin-top: 7px;
+}
+.tracebuttons button[aria-pressed='true'] {
+  border-color: #82946d;
+  color: white;
+}
+@media (min-width: 1280px) {
+  .diagram {
+    padding: 23px 25px;
+  }
+  .node {
+    padding: 13px 13px 10px;
+  }
+  .node-title {
+    font-size: 16px;
+  }
+  .node-activity {
+    font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .diagram {
+    padding: 17px 12px;
+  }
+  .workflow-head,
+  .workflow-foot {
+    padding-inline: 12px;
+  }
+  .workflow-foot > span {
+    max-width: 71%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .node {
+    padding: 9px 8px;
+  }
+  #lanes {
+    gap: 23px;
+  }
+  .workflow .panel-title h2 {
+    font-size: 15px;
+  }
+}
+.node {
+  border-color: color-mix(in srgb, var(--node) 55%, #263039);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--node) 23%, #15191b),
+    color-mix(in srgb, var(--node) 9%, #15191b)
+  );
+  border-top: 2px solid var(--node);
+}
+.node-title {
+  gap: 8px;
+  color: #f4f4f5;
+}
+.node-icon {
+  width: 24px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--node) 68%, #23292c);
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--node);
+  background: color-mix(in srgb, var(--node) 18%, #11171b);
+  font-size: 16px;
+}
+.node-pulse {
+  display: flex;
+  gap: 2px;
+  margin: 8px 0 5px;
+  max-width: 108px;
+}
+.node-pulse i {
+  flex: 1;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--node);
+  opacity: 0.12;
+}
+.node-count {
+  color: color-mix(in srgb, var(--node) 75%, #ffffff);
+}
+.raw {
+  margin-top: 6px;
+}
+.raw summary {
+  cursor: pointer;
+  color: #bacebb;
+  font-size: 11px;
+}
+.diagram #handoffs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.bookfoot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.bookfoot span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  white-space: nowrap;
+}
+@media (max-width: 1000px) and (min-width: 701px) {
+  .bookfoot {
+    display: flex;
+    flex-direction: column;
+  }
+  .bookfoot span {
+    width: 100%;
+  }
+}
+.scan-panel {
+  margin-bottom: 15px;
+}
+.scan-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  padding: 8px 17px;
+  cursor: pointer;
+}
+.scan-panel > summary::-webkit-details-marker {
+  display: none;
+}
+.scan-panel > summary:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: -3px;
+}
+.scan-panel > summary > span:nth-child(2) {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: auto;
+}
+.scan-panel > summary i {
+  font-size: 19px;
+  font-style: normal;
+  color: var(--lime);
+  line-height: 1;
+}
+.scan-panel[open] > summary i {
+  transform: rotate(180deg);
+}
+.scan-panel[open] > summary {
+  border-bottom: 1px solid var(--stroke);
+}
+.scan-content {
+  padding: 12px 17px;
+}
+.scan-cadence {
+  color: var(--soft);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.scan-tools,
+.scan-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scan-tools input {
+  font: 12px 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  background: #101519;
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+  border-radius: 5px;
+  height: 30px;
+  padding: 0 9px;
+  min-width: 135px;
+  max-width: 100%;
+}
+.scan-tools input:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+.scan-tools > span,
+.scan-pages > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.scan-tools > span {
+  margin-left: auto;
+}
+.scan-list {
+  max-height: 320px;
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: 9px 0;
+}
+.scan-list th {
+  position: sticky;
+  top: 0;
+}
+.scan-list .reason {
+  text-align: left;
+  white-space: normal;
+  min-width: 150px;
+  color: var(--soft);
+}
+.scan-list .decision.watch {
+  color: var(--lime);
+}
+.scan-list .decision.scanned {
+  color: var(--teal);
+}
+.scan-list .decision.excluded {
+  color: var(--muted);
+}
+.scan-list button {
+  color: var(--lime);
+}
+.scan-list td {
+  padding: 5px 8px;
+}
+.scan-pages {
+  justify-content: flex-end;
+}
+.scan-pages > span {
+  margin-right: auto;
+}
+@media (max-width: 700px) {
+  .scan-panel > summary,
+  .scan-content {
+    padding-inline: 12px;
+  }
+  .scan-tools {
+    gap: 6px;
+  }
+  .scan-tools input {
+    width: 145px;
+  }
+  .scan-tools > span {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .scan-list table {
+    min-width: 660px;
+  }
+  .scan-panel > summary > span:nth-child(2) {
+    font-size: 10px;
+  }
+}
+.net {
+  flex-wrap: wrap;
+  gap: 3px 11px;
+}
+.net small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+}
+.net small b {
+  color: var(--soft);
+  font: 550 12px var(--num);
+}
+
+.protection { padding-bottom: 42px; }
+.subtitle, .footnote { color: var(--soft); font-size: 13px; margin-top: 8px; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.metrics article { padding: 17px 20px; border: 1px solid var(--stroke); background: var(--panel); border-radius: 9px; }
+.metrics h2, .clocks span { color: var(--soft); font-size: 12px; font-weight: 500; }
+.metrics strong { display: block; font: 600 31px/1.4 var(--num); }
+.metrics .service { font-family: inherit; font-size: 22px; line-height: 1.9; }
+.protection .good { color: var(--lime); }
+.protection .bad { color: var(--red); }
+.clocks { display: flex; flex-wrap: wrap; gap: 12px 30px; padding: 13px 20px; margin-top: 12px; }
+.clocks div { display: flex; flex-direction: column; gap: 2px; }
+.clocks time { font-variant-numeric: tabular-nums; }
+.ledger { margin-top: 16px; padding: 15px 18px; }
+.ledger .unit { margin-left: auto; }
+.ledger .footnote { font-size: 12px; }
+.ledger td, .ledger th { text-align: left; }
+.ledger small { display: block; font: 11px/1.5 'Segoe UI', sans-serif; color: var(--muted); }
+.ledger .orderid { overflow-wrap: anywhere; white-space: normal; min-width: 138px; max-width: 230px; font: 12px/1.5 'Consolas', monospace; }
+.ledger td.empty { text-align: center; font-weight: normal; }
+@media (max-width: 700px) {
+  .metrics { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metrics article, .ledger { padding: 12px; }
+  .protection .pagehead { align-items: start; flex-direction: column; }
+  .protection .clock { align-items: start; }
+}
+</style>
     <header class="top"><div class="shell toprow">
       <a class="brand" href="#overview"><i class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b></i>QuantBot</a>
       <nav aria-label="账户导航"><a href="#positions">持仓</a><a href="#active">挂单</a><a href="#history">订单历史</a></nav>
@@ -1407,12 +3001,11 @@ footer {
     </div></header>
     <main class="shell protection" id="overview">
       <div class="pagehead"><div>
-        <p class="crumb">币安 USDⓈ-M 永续合约 · 云端模拟 · adaptive_short</p>
-        <h1>实时保护账户</h1>
-        <p class="subtitle">加密永续、能源与金属合约共用起始资金 1,000 U。这里显示模拟账户的持仓与保护单。</p>
+        <p class="crumb">币安 USDⓈ-M 永续合约 · 策略信号账本</p>
+        <h1>策略保护单账本</h1>
+        <p class="subtitle">此账本按 1,000 U 生成策略信号。币安模拟盘的余额、实际成交和持仓显示在工作台。</p>
       </div><div class="clock"><span>账本读取时间 · UTC</span><time id="readTime">—</time></div></div>
-      <div class="owner-menu"><button id="password-link">修改密码</button><button id="signout">退出登录</button></div>
-          <details class="panel" id="scans-toggle"><summary>扫描与决策</summary><button id="refresh-scans">刷新扫描记录</button><section id="events"></section></details><div class="alert" id="warning" role="status" hidden></div>
+      <div class="alert" id="warning" role="status" hidden></div>
       <div class="metrics" aria-label="保护概况">
         <article><h2>开放仓位</h2><strong id="positionCount">—</strong></article>
         <article><h2>已挂全量止损</h2><strong id="coveredCount">—</strong></article>
@@ -1515,20 +3108,28 @@ function initWorkflow() {
     buttons.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===selected)));
     el("gate-stage").textContent = stages[selected][0]+" · "+stages[selected][1];
     [el("gate-input").textContent,el("gate-output").textContent] = descriptions[book][selected];
+    if (latestState && paintMap) paintMap(latestState);
   }
   tabs.forEach(tab=>tab.onclick=()=>{book=tab.dataset.book; render();});
   el("gate-nodes").replaceChildren(...buttons);
   render();
-  const clock = ()=>{if (!el("gate").hidden) el("gate-clock").textContent=new Date().toISOString().slice(11,19);};
-  clock();
-  window.setInterval(clock,1000);
+  return state=>{
+    const stage = stages[selected][0];
+    const latest = state.stages?.[book+"|"+stage]?.latest;
+    const orders = state.demo.recent.filter(r=>r.book===book);
+    const row = orders[0];
+    let value = latest ? [latest.symbol,latest.message].filter(Boolean).join(" · ") : "本次监控尚无此节点事件";
+    if (stage==="Executor") value = row ? [row.symbol, row.order_id ? "币安订单 "+row.order_id : "委托意向", row.note || row.phase].join(" · ") : "尚无该体系的币安模拟盘委托";
+    if (stage==="Ledger") value = state.demo.asof ? "币安模拟账户权益 "+state.account.equity.toFixed(2)+" USDT · 可用 "+state.account.available.toFixed(2)+" USDT" : "等待币安账户";
+    el("stage-activity").textContent=value;
+  };
 }
 
 async function openForm(mode="login") {
   const proof = encode64(crypto.getRandomValues(new Uint8Array(32)));
   verifier = proof;
   el("gate").hidden = false;
-  el("account").hidden = true;
+  el("workbench-root").hidden = true;
   el("cancel").hidden = !token;
   el("retry").hidden = true;
   el("notice").textContent = "正在连接…";
@@ -1564,12 +3165,14 @@ function showAccount() {
   verifier = "";
   el("auth-slot").replaceChildren();
   el("gate").hidden = true;
-  el("account").hidden = false;
+  el("workbench-root").hidden = false;
   if (monitoring) return;
-  el("account").append(el("paper-view").content.cloneNode(true));
+  el("workbench-root").append(el("paper-view").content.cloneNode(true));
   el("password-link").onclick = ()=>openForm("password");
-  el("scans-toggle").ontoggle = ()=>{if(el("scans-toggle").open) showScans();};
-  el("refresh-scans").onclick = showScans;
+  el("map-details").append(el("stage-map").content.cloneNode(true));
+  paintMap=initWorkflow();
+  el("demo-toggle").onclick=toggleDemo;
+  el("protectedLedger").onclick=event=>{event.preventDefault();openLedger();};
   el("signout").onclick = async ()=>{
     try {
       const r = await protectedFetch("logout",{method:"POST"});
@@ -1578,12 +3181,16 @@ function showAccount() {
     } catch { el("signout").textContent="退出失败，点击重试"; }
   };
   monitoring = true;
-  watchAccount();
+  watchAccount({render:renderDemo}, (path,options)=>{
+    if (!/^\/api\/(state|trace|scans)(\?|$)/.test(path)) throw Error("未知的工作台接口");
+    return protectedFetch("workbench/"+path.slice(5),options);
+  });
 }
 
 async function protectedFetch(route, options={}) {
   const headers = {Authorization:"Bearer "+token};
-  const response = await fetch(apiOrigin+"/api/pages/"+route,{...options,headers,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+  if (options.body) headers["Content-Type"]="application/json";
+  const response = await fetch(apiOrigin+"/api/pages/"+route,{...options,headers,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
   if (response.status === 401 && !verifier && headers.Authorization === "Bearer "+token) {
     location.reload();
     throw new Error("请重新登录");
@@ -1591,37 +3198,48 @@ async function protectedFetch(route, options={}) {
   return response;
 }
 
-async function showScans() {
-  const box = el("events");
-  const timeFormat = new Intl.DateTimeFormat("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC",hour12:false});
-  box.textContent = "正在读取扫描记录…";
-  try {
-    const r = await protectedFetch("scans",{signal:AbortSignal.timeout(15000)});
-    if (!r.ok) throw new Error();
-    const data = await r.json();
-    const rows = data.events;
-    box.replaceChildren();
-    if (data.latest_tick) {
-      const item = document.createElement("p");
-      const counts = data.registry;
-      item.textContent = [timeFormat.format(new Date(data.latest_tick))+" UTC","合约目录 "+counts.total+" 个","加密 "+counts.crypto+" 个","商品 "+counts.commodity+" 个","新币窗口 "+counts.young+" 个"].join(" · ");
-      box.append(item);
-    }
-    if (!rows.length) {
-      const item = document.createElement("p");
-      item.textContent = "最近 12 个五分钟周期还没有逐笔扫描或决策记录。";
-      box.append(item);
-    }
-    for (const e of rows) {
-      const row = document.createElement("p");
-      row.textContent = [timeFormat.format(new Date(e.time))+" UTC", e.stage, e.symbol, e.message].filter(Boolean).join(" · ");
-      box.appendChild(row);
-    }
-  } catch { box.textContent = "扫描记录暂时无法读取。"; }
+let latestState, paintMap, pendingGate=false, gateBarrier=0, ledgerRoot;
+const phases={new:"待提交",opening:"待成交确认",protecting:"挂保护单",active:"持仓中",closing:"平仓中",closed:"已平仓",skipped:"跳过",conflict:"待对账"};
+function renderDemo(s){
+  latestState=s;
+  paintMap(s);
+  const d=s.demo, enabled=d.gate.enabled, toggle=el("demo-toggle");
+  if (d.gate.changed>=gateBarrier && !pendingGate) {
+    toggle.disabled=false;
+    toggle.setAttribute("aria-checked",String(enabled));
+    toggle.textContent=enabled?"模拟盘新开仓 · 已开启":"模拟盘新开仓 · 已暂停";
+  }
+  const age=Date.now()-d.asof;
+  el("exchangeScope").textContent=({running:"监听策略信号",waiting:"等待交易所",stale:"执行器心跳过期",off:"执行器关闭"}[d.status]||d.status);
+  el("exchangeHealth").textContent=[d.error,d.asof?"币安账户更新 "+new Date(d.asof).toISOString().slice(11,19)+" UTC":"尚无账户快照",age>60000?"账户数据待更新":""].filter(Boolean).join(" · ");
+  el("exchangeRows").replaceChildren(...d.recent.map(r=>{
+    const tr=document.createElement("tr");
+    for (const v of [r.order_id||"—",r.symbol,r.book==="crypto"?"加密":"能源与金属",phases[r.phase]||r.phase,r.filled??"—",r.stop,r.target??"策略动态退出",r.note||"—"]) tr.insertCell().textContent=v;
+    return tr;
+  }));
+  el("exchangeEmpty").hidden=!!d.recent.length;
 }
-
+async function toggleDemo(){
+  if (pendingGate || !latestState) return;
+  const b=el("demo-toggle"), next=b.getAttribute("aria-checked")!=="true";
+  pendingGate=true; b.disabled=true;
+  try{
+    const r=await protectedFetch("demo-entry",{method:"POST",body:JSON.stringify({enabled:next}),signal:AbortSignal.timeout(20000)});
+    if(!r.ok) throw Error("HTTP "+r.status);
+    const gate=await r.json();gateBarrier=gate.changed;latestState.demo.gate=gate;
+    el("switch-message").textContent=next?"已允许新信号开仓":"已暂停新开仓，已有仓位继续执行风控和平仓";
+  }catch(e){el("switch-message").textContent="开关回执未确认，正在读取服务器状态 · "+e.message;}
+  finally{pendingGate=false;renderDemo(latestState);}
+}
+function openLedger(){
+  const dialog=el("ledger-dialog");dialog.showModal();
+  if(!ledgerRoot){
+    ledgerRoot=el("ledger-content").attachShadow({mode:"open"});
+    ledgerRoot.append(el("ledger-view").content.cloneNode(true));
+    watchLedger(ledgerRoot,dialog);
+  }
+}
 async function init() {
-  initWorkflow();
   el("retry").onclick = ()=>openForm(token ? "password" : "login");
   el("cancel").onclick = showAccount;
   window.addEventListener("message",async event=>{
@@ -1651,10 +3269,1423 @@ async function init() {
 }
 init().catch(()=>showError("无法加载登录表单，请重新连接。"));
 
-function watchAccount(){
+function watchAccount(cloudDesk,fetch){
+'use strict';
+const cloudView = typeof cloudDesk !== 'undefined';
+const $ = (id) => document.getElementById(id);
+const stages = [
+  ['Scanner', '扫描', '◎', '#84b9f2'],
+  ['Analyst', '分析', '⌁', '#b598e5'],
+  ['Brain', '决策', '◇', '#f0b276'],
+  ['Risk', '风控', '⬡', '#d99bb9'],
+  ['Executor', '执行', '⇢', '#83cda2'],
+];
+const bots = { crypto: '加密合约', commodity: '能源与金属', equity: '美股合约' };
+const botTitles = {crypto: 'Crypto Bot', commodity: 'Commodity Bot', equity: 'J Law · 美股合约'};
+const statuses = {
+  ready: '就绪',
+  loading: '准备数据',
+  running: '运行中',
+  paused: '已暂停',
+  finished: '已结束',
+  error: '运行异常',
+};
+let state = null,
+  generation = null,
+  after = 0,
+  events = [],
+  frozen = null,
+  filterStage = '',
+  filterBot = '',
+  positionBot = '',
+  selected = null;
+let mode = 'history',
+  range = 'review',
+  scanMinutes = 60,
+  entryModel = 'adaptive_short',
+  responseModel = 'baseline',
+  speed = 600,
+  series = 'equity',
+  connected = false,
+  busy = false,
+  networkError = '',
+  actionError = '',
+  skipped = 0;
+let latest = new Map(),
+  seen = new Map(),
+  activity = new Map(),
+  chartPoints = [],
+  hover = null,
+  interacting = false;
+let remoteTrace = null,
+  traceRequest = 0,
+  detailKey = '';
+const traceStage = new Map(),
+  wireGeometry = new Map(),
+  handoffs = new Map();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const scrollBehavior = () => (reducedMotion.matches ? 'auto' : 'smooth');
+let frame = 0,
+  handoffTimer = 0;
+let scanOffset = 0,
+  scanRequest = 0,
+  scanBusy = false,
+  scanTimer = 0,
+  scanLastRead = 0,
+  scanClock = null;
+const scanLimit = 50,
+  scanNames = { watch: '纳入观察', scanned: '已扫描', excluded: '已排除' };
+const numberFormats = new Map();
+function fmt(v, p = 2) {
+  if (!finite(v)) return '—';
+  if (!numberFormats.has(p)) {
+    numberFormats.set(p, new Intl.NumberFormat('en-US', { minimumFractionDigits: p, maximumFractionDigits: p }));
+  }
+  return numberFormats.get(p).format(v);
+}
+function finite(v) {
+  return v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v));
+}
+function sign(v, p = 2) {
+  if (!finite(v)) return '—';
+  const rounded = Number(Number(v).toFixed(p));
+  return (rounded > 0 ? '+' : '') + fmt(rounded === 0 ? 0 : rounded, p);
+}
+function utc(v) {
+  if (!finite(v) || v <= 0) return '—';
+  const d = new Date(Number(v));
+  return Number.isNaN(d.getTime()) ? '—' : d.toISOString().replace('T', ' ').slice(0, 19);
+}
+function text(id, v) {
+  setText($(id), v);
+}
+function setText(node, value) {
+  const next = String(value);
+  if (node.textContent !== next) node.textContent = next;
+}
+function el(tag, cl, value) {
+  const n = document.createElement(tag);
+  if (cl) n.className = cl;
+  if (value !== undefined) n.textContent = value;
+  return n;
+}
+function color(n, v) {
+  n.classList.toggle('positive', finite(v) && v >= .005);
+  n.classList.toggle('negative', finite(v) && v <= -.005);
+}
+function stageOf(e) {
+  return (
+    stages.find((s) => s[0].toLowerCase() === String(e.stage || '').toLowerCase())?.[0] ||
+    e.stage ||
+    ''
+  );
+}
+function botOf(e) {
+  return e.bot || '';
+}
+function tid(e) {
+  const trace = e?.trace;
+  return trace && typeof trace === 'object' ? JSON.stringify(trace) : String(trace ?? '');
+}
+function ret(a) {
+  return finite(a?.initial) && a.initial > 0 && finite(a.equity)
+    ? 100 * (a.equity / a.initial - 1)
+    : null;
+}
+function toggle(id, value) {
+  setPressed($(id), value);
+}
+function setPressed(node, value) {
+  const next = String(value);
+  if (node.getAttribute('aria-pressed') !== next) node.setAttribute('aria-pressed', next);
+}
+function setOptions(node, items, val) {
+  const opts = JSON.stringify(items);
+  if (node.dataset.options !== opts) {
+    node.replaceChildren(...items.map(([v, l]) => new Option(l, v)));
+    node.dataset.options = opts;
+  }
+  if (items.some((i) => String(i[0]) === String(val))) node.value = String(val);
+}
+function activeScanMinutes(s) {
+  return Number(s?.scan_minutes) === 15 ? 15 : 60;
+}
+const entryVariants = {
+  adaptive_short: {
+    label: '1小时 · 空单动态减仓',
+    rule: '加密合约每小时扫描。风控根据补充信号、近期已平仓空单和 BTC 相对强弱限制新空单的预算，叠加时取较低上限。商品沿用相关敞口减仓。',
+  },
+  commodity_overlap: {
+    label: '1小时 · 资金费筛选 + 商品相关性减仓',
+    rule: '加密合约每小时按已结算资金费筛选。商品准备开仓时，若与已有敞口按多空方向计算的 28 日相关系数达到 0.70，新单风险预算从净值的 0.5% 降至 0.25%。',
+  },
+};
+function activeEntryModel(s) {
+  return s?.entry_model || '';
+}
+function scanLabel(minutes) {
+  return minutes === 15 ? '15 分钟' : '1 小时';
+}
+function strategyChoices(s) {
+  if (!s) return [['', '正在读取策略']];
+  const current = activeEntryModel(s), supported = current ? (s.entry_models || [current]) : [];
+  const choices = Object.entries(entryVariants)
+    .filter(([id]) => supported.includes(id) || id === current)
+    .map(([id, item]) => [id, item.label]);
+  if (!Object.hasOwn(entryVariants, current)) {
+    const legacy = { direct: '原入场', managed: '形态与资金费', funding_managed: '资金费筛选',
+      balanced: '两套仓位取均值', mtf: '3分强确认', mtf5: '5分入场 / 3分观察' };
+    const cadence = [15, 60].includes(Number(s.scan_minutes)) ? `${scanLabel(activeScanMinutes(s))} · ` : '';
+    const label = current ? cadence + (Object.hasOwn(legacy, current) ? legacy[current] : current) : '策略未报告';
+    choices.unshift([current, `旧服务 · ${label}`]);
+  }
+  return choices;
+}
+function canStartStrategy(s, requested) {
+  return Boolean(s?.entry_model && Object.hasOwn(entryVariants, requested) &&
+    (s.entry_models || [s.entry_model]).includes(requested));
+}
+function pulseInterval(s, bot) {
+  if (bot === 'crypto') return activeScanMinutes(s) * 60000;
+  if (bot === 'equity') return 3600000;
+  return s?.mode === 'live' ? 60000 : 1800000;
+}
+function historyRanges(s, minutes) {
+  const catalog = s?.range_catalog || s?.ranges || [
+    { id: 'review', label: '验证期' },
+    { id: 'year', label: '全年' },
+  ];
+  return catalog.filter((r) => !r.scan_options || r.scan_options.includes(minutes));
+}
+function availableRange(key, ranges) {
+  const fallback = key === 'extended' ? 'full' : key === '2021' ? '2022' : 'review';
+  return [key, fallback, ranges[0]?.id].find((id) => ranges.some((r) => r.id === id));
+}
+function controlBar() {
+  const ranges = historyRanges(state, scanMinutes);
+  range = availableRange(range, ranges);
+  const live = mode === 'live';
+  const protectedLive = state?.protected_live === true;
+  const current = state?.status || 'ready',
+    changed = mode !== state?.mode || (mode === 'history' && state?.range !== range) ||
+      scanMinutes !== activeScanMinutes(state) || entryModel !== activeEntryModel(state) ||
+      responseModel !== (state?.response_model || 'baseline');
+  toggle('history', mode === 'history');
+  toggle('live', mode === 'live');
+  $('rangeBox').hidden = mode === 'live';
+  $('speedBox').hidden = mode === 'live';
+  $('responseModelBox').hidden = !state?.response_models;
+  $('earningsPanel').hidden = !state?.strategy_books?.includes('equity');
+  $('referenceReport').hidden = !state?.research_reference;
+  $('referenceReport').href = state?.optimization_baseline ? '/research/baseline/' : '/research/17039/';
+  text('referenceReport', (state?.optimization_baseline_label || '研究基准') + '与逐笔回放 ↗');
+  $('responseModel').value = responseModel;
+  $('responseModel').disabled = live || busy;
+  const choices = live && protectedLive ? strategyChoices(state).filter(([key]) => key === 'adaptive_short') : strategyChoices(state);
+  setOptions($('scanMinutes'), choices, entryModel);
+  for (const option of $('scanMinutes').options) option.disabled = !Object.hasOwn(entryVariants, option.value);
+  $('scanMinutes').disabled = busy || live || choices.length < 2;
+  $('live').disabled = !state || busy;
+  $('protectedLedger').href = protectedLive ? '/protection' : 'http://127.0.0.1:8782/';
+  $('archiveUpgrade').hidden = !state || location.port === '8776' || protectedLive;
+  if (state) {
+    const note = live
+      ? (protectedLive
+        ? '实时模拟账户运行空单动态减仓策略。策略和保护单撮合独立运行。'
+        : '此旧会话使用临时账户。点击实时行情可查看持久模拟账户。')
+      : (state.exit_monitor_mode === 'protected_replay' || protectedLive
+        ? '这里回放所选工作台策略。含新币与成熟币并持的完整组合请查看研究基准。'
+        : '当前查看旧版回放档案。保护单账本显示独立的实时账户。');
+    text('modeNote', note);
+    $('modeNote').hidden = false;
+  }
+  setOptions(
+    $('range'),
+    ranges.map((r) => [r.id, r.label]),
+    range,
+  );
+  setOptions(
+    $('speed'),
+    (state?.speeds || [1, 60, 600, 3600, 21600, 86400]).map((v) => [v, v + '×']),
+    speed,
+  );
+  const labels =
+    live
+      ? ['start', protectedLive ? '查看实时账户' : '打开实时账户']
+      : !changed && current === 'running'
+        ? ['pause', '暂停']
+        : !changed && current === 'paused'
+          ? ['resume', '继续']
+          : [
+              'start',
+              current === 'finished'
+                ? '重放'
+                : changed && state && ['running', 'paused'].includes(current)
+                  ? '切换并启动'
+                  : '启动',
+            ];
+  $('primary').dataset.action = labels[0];
+  $('primary').hidden = live && protectedLive && state?.mode === 'live' && current === 'running';
+  text('primary', busy ? '处理中…' : labels[1]);
+  const mayStart = canStartStrategy(state, entryModel);
+  $('primary').disabled = busy || !connected || current === 'loading' || (labels[0] === 'start' && !mayStart);
+  text('reset', live ? '刷新读数' : '重置');
+  $('reset').hidden = live && !protectedLive;
+  $('reset').disabled = busy || !connected || current === 'loading' || !mayStart;
+  $('range').disabled = busy;
+  $('speed').disabled = busy;
+  text(
+    'status',
+    state
+      ? (state.mode === 'live' ? (protectedLive ? '实时账户 · ' : '旧临时账户 · ') : '回放 · ') + (statuses[current] || current)
+      : '连接中',
+  );
+  const err = [networkError, actionError, state?.error]
+    .filter(Boolean)
+    .map((v) => (typeof v === 'string' ? v : JSON.stringify(v)))
+    .join(' · ');
+  $('errorBox').hidden = !err;
+  text('errorBox', err);
+  text('connection', connected ? '本地已连接' : networkError ? '连接中断' : '连接中');
+  $('lamp').className = connected ? 'ok' : networkError ? 'bad' : '';
+  if (cloudView) {
+    $('history').disabled = true;
+    $('history').title = '多年历史回放可在本地工作台使用';
+    $('rangeBox').hidden = $('speedBox').hidden = $('responseModelBox').hidden = true;
+    $('referenceReport').hidden = $('archiveUpgrade').hidden = $('primary').hidden = true;
+    $('live').disabled = true;
+    setPressed($('history'), false);
+    setPressed($('live'), true);
+    $('protectedLedger').href = '#ledger-dialog';
+    $('protectedLedger').removeAttribute('target');
+    text('connection', connected ? '云端已连接' : networkError ? '连接中断' : '连接中');
+    text('modeNote', '加密与能源金属共用币安模拟盘 USDT 余额。暂停新开仓后，已有仓位继续执行止损和策略退出。');
+    $('modeNote').hidden = false;
+    if (!connected) $('demo-toggle').disabled = true;
+  }
+}
+const bookControls = new Map();
+function bookControl(id, name) {
+  if (bookControls.has(id)) return bookControls.get(id);
+  const button = el('button', 'book ' + id);
+  button.type = 'button';
+  button.title = '筛选' + name + '的持仓与日志';
+  const head = el('span', 'bookhead');
+  head.append(el('i'), el('strong', '', name));
+  const stats = el('span', 'bookstats');
+  const pnl = el('strong'), margin = el('strong');
+  for (const [label, field] of [['净盈亏贡献', pnl], ['占用保证金', margin]]) {
+    const col = el('span');
+    col.append(el('small', '', label), field);
+    stats.append(col);
+  }
+  const summary = el('span', 'bookmeta');
+  summary.style.display = 'block';
+  button.append(head, stats, summary);
+  button.onclick = () => {
+    positionBot = positionBot === id ? '' : id;
+    filterChange(positionBot, filterStage);
+  };
+  $('books').append(button);
+  const fields = { button, pnl, margin, summary };
+  bookControls.set(id, fields);
+  return fields;
+}
+function renderAccount() {
+  const a = state?.account || {};
+  text('equity', fmt(a.equity));
+  text('initial', fmt(a.initial));
+  const r = ret(a);
+  text('return', finite(r) ? sign(r) + '%' : '—');
+  color($('return'), r);
+  const profit = finite(a.equity) && finite(a.initial) ? a.equity - a.initial : null;
+  for (const [id, v, isSigned] of [
+    ['pnl', profit, true],
+    ['available', a.available, false],
+    ['margin', a.margin, false],
+    ['reserved', a.reserved, false],
+    ['unrealized', a.unrealized, true],
+    ['fees', a.fees, false],
+    ['funding', a.funding, true],
+    ['cash', a.cash, false],
+    ['realized', a.realized, true],
+  ]) {
+    text(id, isSigned ? sign(v) : fmt(v));
+    if (isSigned) color($(id), v);
+  }
+  text('clockLabel', (state?.mode === 'live' ? '行情时钟' : '回放时钟') + ' · UTC');
+  text('clock', utc(state?.clock));
+  text('source', '数据源 · ' + (state?.source || '等待连接'));
+  text('heartbeat', '最近心跳 · ' + utc(state?.heartbeat) + ' UTC');
+  const supportedBooks = state?.strategy_books || Object.keys(state?.books || {});
+  text('bookCount', supportedBooks.length ? supportedBooks.length + ' 个体系' : '');
+  for (const [id, name] of Object.entries(bots)) {
+    const a = state?.books?.[id] || {},
+      scan = state?.scan_stats?.[id] || {};
+    const fields = bookControl(id, name);
+    const supported = supportedBooks.includes(id);
+    fields.button.hidden = !supported;
+    const lane = $('lanes').querySelector('[data-bot="' + id + '"]');
+    if (lane) lane.hidden = !supported;
+    for (const select of [$('scanFilter'), $('botFilter')]) {
+      const option = select.querySelector('option[value="' + id + '"]');
+      if (option) {
+        option.disabled = !supported;
+        option.hidden = !supported;
+      }
+    }
+    fields.button.classList.toggle('selected', positionBot === id);
+    setText(fields.pnl, sign(a.pnl));
+    color(fields.pnl, a.pnl);
+    setText(fields.margin, fmt(a.margin));
+    setText(
+      fields.summary,
+      '扫描 ' +
+        fmt(scan.scanned, 0) +
+        ' · 信号 ' +
+        fmt(scan.signals, 0) +
+        ' · 成交 ' +
+        fmt(scan.fills, 0),
+    );
+  }
+  const all = state?.positions || [], pos = positionBot ? all.filter((p) => p.bot === positionBot) : all;
+  text('posCount', positionBot ? pos.length + ' / ' + all.length : pos.length);
+  const protectedLive = state?.exit_monitor_mode === 'protected_live';
+  const accountTime = a.valuation_ms ?? state?.account_asof_ms;
+  const scope = protectedLive
+    ? '逐仓标记价按报价时间更新 · ' + (finite(accountTime) ? '账户估值 ' + utc(accountTime) + ' UTC' : '等待策略估值')
+    : '按标记价格盯市';
+  text('posScope', (positionBot ? bots[positionBot] + ' · ' : '') + scope);
+  $('posEmpty').hidden = Boolean(pos.length);
+  text('posEmpty', !state ? '等待持仓数据' : positionBot ? '该体系当前空仓' : '当前空仓');
+  if (cloudView) {
+    text('posScope', accountTime ? '币安模拟盘 · 最近同步 ' + utc(accountTime) + ' UTC' : '等待币安账户快照');
+    if (!state?.demo?.asof) text('posEmpty', '等待币安持仓数据');
+  }
+  const body = $('posBody');
+  for (const [index, p] of pos.entries()) {
+    const tr = body.rows[index] || body.insertRow();
+    const long = Number(p.side) > 0 || ['long', 'buy', '多'].includes(String(p.side).toLowerCase());
+    const monitor = p.exit_monitor;
+    const rule = monitor?.dynamic_exit;
+    const markTime = utc(p.mark_asof_ms);
+    const markText = protectedLive && finite(p.mark)
+      ? price(p.mark) + (p.mark_stale ? ' · 旧报价' : '') + '\n' + (finite(p.mark_asof_ms) ? markTime.slice(11) + ' UTC' : '时间待确认')
+      : price(p.mark);
+    const parts = [
+      p.symbol,
+      bots[p.bot] || p.bot,
+      long ? '多' : '空',
+      fmt(p.qty, Math.abs(p.qty) < 1 ? 6 : 3),
+      price(p.entry),
+      markText,
+      monitor ? price(monitor.stop) + ' · 已挂 ' + fmt(monitor.stop_qty, 5) : price(p.stop),
+      fmt(p.margin),
+      sign(p.unrealized),
+      (cloudView || p.bot === 'equity') && finite(p.target) ? '已挂目标价 ' + price(p.target) : exitRuleText(rule),
+      rule ? utc(rule.pending_reason ? rule.arrival_ms : rule.next_review_ms) : '—',
+    ];
+    parts.forEach((v, i) => {
+      const c = tr.cells[i] || tr.insertCell();
+      setText(c, v);
+      if (i === 2) color(c, long ? 1 : -1);
+      if (i === 8) color(c, p.unrealized);
+      if (i === 5) {
+        c.classList.toggle('quote-cell', protectedLive);
+        c.classList.toggle('stale-quote', protectedLive && Boolean(p.mark_stale));
+        const source = p.mark_source === 'binance_premium_index' ? '币安公开标记价'
+          : p.mark_source === 'strategy_snapshot' ? '最近策略快照' : '标记价';
+        c.title = protectedLive ? source + ' · ' + markTime + ' UTC' + (p.mark_stale ? ' · 等待新报价' : '') : '';
+      }
+      if (i === 6) c.title = monitor?.stop_order_id || '';
+      if (i === 10) c.title = rule?.pending_reason ? '预计平仓委托到达时间' : '按策略时钟复核';
+    });
+  }
+  while (body.rows.length > pos.length) body.deleteRow(-1);
+}
+function exitRuleText(r) {
+  if (!r) return '—';
+  const reasons = {giveback:'利润回吐', risk_exit:'风险退出', stalled:'走势停滞', time:'到期', month_take:'月度退出'};
+  const phase = r.pending_reason ? '待平仓 · ' + (reasons[r.pending_reason] || r.pending_reason)
+                                : r.armed ? '已启动' : '观察中';
+  if (r.book === 'crypto') {
+    return (r.valid === false ? '数据待核 · ' : '') + phase + ' · 当前 ' + fmt(r.current_r, 2) + 'R / 峰值 ' +
+      fmt(r.peak_r, 2) + 'R · ' + fmt(r.arm_r, 2) + 'R 启动 / ' + fmt(r.trigger_r, 2) + 'R 退出';
+  }
+  return phase + ' · 峰值 ' + (finite(r.peak_return) ? fmt(100*r.peak_return, 2)+'%' : '—') +
+    (r.armed ? ' · 回吐线 ' + price(r.guard_price) : ' · 启动幅度 ' + fmt(100*r.arm_return, 2) + '%');
+}
+function price(v) {
+  return fmt(v, v > 100 ? 2 : v > 1 ? 4 : 6);
+}
+function diagramInit() {
+  const content = [];
+  for (const [bot, name] of Object.entries(bots)) {
+    const lane = el('div', 'lane');
+    lane.dataset.bot = bot;
+    const label = el('div', 'lane-name ' + bot);
+    label.append(
+      el('b', '', name),
+      el('span', '', botTitles[bot]),
+    );
+    lane.append(label);
+    for (const [role, cn, glyph] of stages) {
+      const node = el('button', 'node ' + role.toLowerCase());
+      node.type = 'button';
+      node.dataset.bot = bot;
+      node.dataset.stage = role;
+      node.setAttribute('aria-label', name + ' ' + role + ' ' + cn + '节点，查看事件');
+      const title = el('span', 'node-title');
+      title.append(el('span', 'node-icon', glyph), el('span', '', role));
+      const foot = el('span', 'node-foot');
+      foot.append(el('span', '', cn), el('span', 'node-count', '0 次'));
+      const pulse = el('span', 'node-pulse');
+      for (let i = 0; i < 12; i++) pulse.append(el('i'));
+      node.append(title, el('span', 'node-activity', '等待事件'), pulse, foot);
+      node.onclick = () => {
+        filterChange(bot, role, true);
+        $('trace').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+      };
+      lane.append(node);
+    }
+    content.push(lane);
+  }
+  $('lanes').replaceChildren(...content);
+  $('stages').replaceChildren(
+    ...stages.map(([name, cn]) => {
+      const b = el('button', 'stage');
+      b.dataset.stage = name;
+      b.append(el('i'), el('b', '', name), el('small', '', cn));
+      b.onclick = () => filterChange(filterBot, filterStage === name ? '' : name, true);
+      return b;
+    }),
+  );
+  drawWires();
+}
+function drawWires() {
+  const box = $('diagram'),
+    c = $('wires'),
+    r = box.getBoundingClientRect();
+  if (r.width < 1) return;
+  const d = window.devicePixelRatio || 1;
+  c.width = Math.round(r.width * d);
+  c.height = Math.round(r.height * d);
+  const overlay = $('handoffs');
+  overlay.width = c.width;
+  overlay.height = c.height;
+  wireGeometry.clear();
+  const x = c.getContext('2d');
+  x.scale(d, d);
+  x.lineWidth = 1.6;
+  for (const lane of $('lanes').children) {
+    if (lane.hidden) continue;
+    const nodes = [...lane.children];
+    for (let i = 1; i < nodes.length; i++) {
+      const a = nodes[i - 1].getBoundingClientRect(),
+        b = nodes[i].getBoundingClientRect(),
+        l = a.right - r.left,
+        h = a.top + a.height / 2 - r.top,
+        v = b.left - r.left,
+        w = b.top + b.height / 2 - r.top;
+      wireGeometry.set(lane.dataset.bot + '|' + stages[i - 1][0], {
+        l,
+        h,
+        v,
+        w,
+        color: stages[i - 1][3],
+      });
+      x.strokeStyle = stages[i - 1][3];
+      x.globalAlpha = 0.75;
+      x.beginPath();
+      x.moveTo(l, h);
+      x.bezierCurveTo((l + v) / 2, h, (l + v) / 2, w, v, w);
+      x.stroke();
+    }
+  }
+}
+function paintHandoffs(now) {
+  frame = 0;
+  clearTimeout(handoffTimer);
+  const canvas = $('handoffs'),
+    ctx = canvas.getContext('2d'),
+    ratio = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  let next = Infinity;
+  for (const [key, start] of handoffs) {
+    const duration = 850,
+      progress = (now - start) / duration;
+    if (progress >= 1) {
+      handoffs.delete(key);
+      continue;
+    }
+    next = Math.min(next, start + duration);
+    const g = wireGeometry.get(key);
+    if (!g || progress < 0) continue;
+    const mid = (g.l + g.v) / 2;
+    ctx.strokeStyle = g.color;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(g.l, g.h);
+    ctx.bezierCurveTo(mid, g.h, mid, g.w, g.v, g.w);
+    ctx.stroke();
+    if (reducedMotion.matches) continue;
+    const u = 1 - progress,
+      t = progress,
+      x = u * u * u * g.l + 3 * u * t * mid + t * t * t * g.v,
+      y = u * u * (1 + 2 * t) * g.h + t * t * (3 - 2 * t) * g.w;
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = g.color;
+    ctx.fillStyle = '#f9fff6';
+    ctx.beginPath();
+    ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  ctx.globalAlpha = 1;
+  if (handoffs.size) {
+    if (reducedMotion.matches)
+      handoffTimer = setTimeout(
+        () => paintHandoffs(performance.now()),
+        Math.max(10, next - now + 2),
+      );
+    else frame = requestAnimationFrame(paintHandoffs);
+  }
+}
+function receiveStage(e, animate) {
+  const trace = tid(e),
+    role = stages.findIndex((s) => s[0] === stageOf(e)),
+    bot = botOf(e);
+  if (!trace || role < 0 || !bots[bot]) return;
+  const key = bot + '|' + trace,
+    previous = traceStage.get(key);
+  if (animate && role > 0 && previous === role - 1) {
+    const edge = bot + '|' + stages[role][0];
+    handoffs.set(edge, performance.now() + (reducedMotion.matches ? 0 : (role - 1) * 80));
+  }
+  traceStage.delete(key);
+  traceStage.set(key, role);
+  if (traceStage.size > 24000) traceStage.delete(traceStage.keys().next().value);
+}
+const pulseValues = new WeakMap();
+function renderDiagram() {
+  for (const n of $('lanes').querySelectorAll('.node')) {
+    const id = n.dataset.bot + '|' + n.dataset.stage,
+      stage = state?.stages?.[id],
+      e = stage?.latest || latest.get(id);
+    n.classList.toggle('active', Boolean(e));
+    setPressed(n, filterBot === n.dataset.bot && filterStage === n.dataset.stage);
+    const summary = e
+      ? (e.symbol ? e.symbol + ' · ' : '') + (e.message || e.kind || '已处理')
+      : '等待事件';
+    setText(n.querySelector('.node-activity'), summary);
+    setText(n.querySelector('.node-count'), fmt(stage?.count ?? seen.get(id) ?? 0, 0) + ' 次');
+    const bin = pulseInterval(state, n.dataset.bot),
+      now = Math.floor((state?.clock || 0) / bin),
+      counts = activity.get(id);
+    const hist = Array.from({ length: 12 }, (_, k) => counts?.get(now - 11 + k) || 0),
+      max = Math.max(1, ...hist);
+    const signature = hist.join(',');
+    if (pulseValues.get(n) !== signature) {
+      [...n.querySelector('.node-pulse').children].forEach((dot, i) => {
+        dot.style.opacity = hist[i] ? String(0.35 + (0.65 * hist[i]) / max) : '.12';
+      });
+      pulseValues.set(n, signature);
+    }
+    const title =
+      summary +
+      ' · ' +
+      (bin === 60000 ? '最近 12 分钟' : '最近 ' + (bin * 12 / 3600000) + ' 小时') +
+      '已接收 ' +
+      hist.reduce((a, v) => a + v, 0) +
+      ' 条显示记录。' +
+      (stage ? '节点次数为本轮累计。' : '节点次数自本次页面连接起累计。');
+    if (n.title !== title) n.title = title;
+  }
+  text(
+    'flowLatest',
+    events.length
+      ? '最近活动 · ' +
+          utc(events.at(-1).time).slice(11) +
+          ' UTC · ' +
+          (events.at(-1).message || events.at(-1).kind || '')
+      : '等待首个扫描事件',
+  );
+  text('flowMode', state ? (state.mode === 'live'
+    ? (state.protected_live ? '持久账户 · 实时行情' : '旧版临时会话') : '历史行情回放') : '等待行情');
+  const view = $('diagramViewport');
+  $('canvasLeft').disabled = view.scrollLeft < 1;
+  $('canvasRight').disabled = view.scrollLeft + view.clientWidth >= view.scrollWidth - 2;
+}
+function filterChange(bot, stage, forceFirst = false) {
+  filterBot = bot;
+  filterStage = stage;
+  selected = null;
+  remoteTrace = null;
+  ++traceRequest;
+  $('botFilter').value = bot;
+  renderDiagram();
+  renderAccount();
+  renderEvents(forceFirst);
+}
+let visibleEventNodes = new Map();
+function eventButton(e) {
+  const button = el('button', 'event');
+  button.type = 'button';
+  const stamp = utc(e.time);
+  const time = el('time', '', stamp.slice(11));
+  time.title = stamp + ' UTC';
+  const stage = stageOf(e);
+  const badge = el('span', 'stagebadge', stage);
+  badge.style.color = stages.find((s) => s[0] === stage)?.[3] || '';
+  const msg = el('span', 'eventtext');
+  if (e.symbol) msg.append(el('b', '', e.symbol));
+  msg.append(el('span', '', e.message || e.kind || ''));
+  button.append(time, badge, msg);
+  button.onclick = () => {
+    selected = e;
+    loadTrace(e);
+    renderEvents();
+  };
+  return button;
+}
+function renderEvents(forceFirst = false) {
+  const source = frozen || events;
+  const rows = [];
+  for (let i = source.length - 1; i >= 0 && rows.length < 120; i--) {
+    const e = source[i];
+    if ((!filterBot || botOf(e) === filterBot) && (!filterStage || stageOf(e) === filterStage)) rows.push(e);
+  }
+  if (forceFirst) {
+    selected = (!frozen && state?.stages?.[filterBot + '|' + filterStage]?.latest) || rows[0];
+    if (selected) loadTrace(selected);
+  }
+  const current = selected || rows[0];
+  $('clearFilters').hidden = !filterBot && !filterStage;
+  const scope = [bots[filterBot], filterStage].filter(Boolean).join(' / ') || '全部事件';
+  text('filterLabel', scope + (skipped ? ' · 快进略过 ' + fmt(skipped, 0) + ' 条显示记录' : ''));
+  text('older', frozen ? '继续滚动' : '冻结列表');
+  text('eventCount', (frozen || events).length);
+  for (const b of $('stages').children) {
+    const s = b.dataset.stage;
+    setPressed(b, s === filterStage);
+    b.classList.toggle(
+      'has',
+      Object.keys(bots).some(
+        (bot) => state?.stages?.[bot + '|' + s]?.latest || latest.get(bot + '|' + s),
+      ),
+    );
+  }
+  const list = $('eventRows'), nextNodes = new Map();
+  let before = list.firstElementChild;
+  for (const e of rows) {
+    const button = visibleEventNodes.get(e) || eventButton(e);
+    button.classList.toggle('selected', current?.seq === e.seq);
+    if (button === before) before = before.nextElementSibling;
+    else list.insertBefore(button, before);
+    nextNodes.set(e, button);
+  }
+  visibleEventNodes = nextNodes;
+  if (!rows.length) {
+    const empty = list.firstElementChild?.matches('p.empty') ? list.firstElementChild : el('p', 'empty');
+    setText(empty, state?.status === 'ready' ? '启动模拟后显示各阶段事件' : '当前筛选下暂无事件');
+    if (empty.parentElement !== list) list.replaceChildren(empty);
+  } else {
+    while (before) {
+      const next = before.nextElementSibling;
+      before.remove();
+      before = next;
+    }
+  }
+  renderDetail(current);
+}
+async function loadTrace(e, selectScanner = false) {
+  const id = tid(e),
+    stamp = generation,
+    req = ++traceRequest;
+  remoteTrace = null;
+  if (!id) return;
+  try {
+    const response = await fetch('/api/trace?id=' + encodeURIComponent(id), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return;
+    const result = await response.json();
+    if (
+      req !== traceRequest ||
+      generation !== stamp ||
+      result.generation !== stamp ||
+      !Array.isArray(result.events)
+    )
+      return;
+    remoteTrace = { id, events: result.events };
+    if (selectScanner && result.events.length)
+      selected = result.events.findLast((x) => stageOf(x) === 'Scanner') || result.events[0];
+    if (selected && tid(selected) === id) renderDetail(selected);
+    return result.events;
+  } catch {
+    /* Keep the locally received events available while the trace service reconnects. */
+  }
+}
+function resetScans() {
+  ++scanRequest;
+  clearTimeout(scanTimer);
+  scanBusy = false;
+  scanOffset = 0;
+  scanLastRead = 0;
+  scanClock = null;
+  $('scanRows').replaceChildren();
+  text('scanCount', '');
+  text('scanPage', '');
+  text('scanMsg', '正在读取清单…');
+  $('scanMsg').hidden = false;
+  $('scanPrev').disabled = true;
+  $('scanNext').disabled = true;
+}
+async function openScanTrace(row) {
+  filterChange(bots[row.bot] ? row.bot : '', 'Scanner');
+  const local = events.findLast((e) => tid(e) === String(row.trace) && stageOf(e) === 'Scanner');
+  if (local) {
+    selected = local;
+    renderEvents();
+  }
+  const records = await loadTrace({ trace: row.trace }, true);
+  if (!records?.length && !local) {
+    if ($('scanPanel').open) {
+      text('scanMsg', '此合约在当前时钟尚无可读取的关联事件。');
+      $('scanMsg').hidden = false;
+    }
+    return;
+  }
+  renderEvents();
+  $('trace').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+}
+async function readScans() {
+  if (!$('scanPanel').open || !state) return;
+  const req = ++scanRequest,
+    stamp = generation,
+    offset = scanOffset;
+  const params = new URLSearchParams({
+    q: $('scanQuery').value.trim(),
+    filter: $('scanFilter').value,
+    offset: String(offset),
+    limit: String(scanLimit),
+  });
+  scanBusy = true;
+  scanLastRead = Date.now();
+  $('scanPrev').disabled = true;
+  $('scanNext').disabled = true;
+  try {
+    const r = await fetch('/api/scans?' + params, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!r.ok) throw Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (
+      req !== scanRequest ||
+      generation !== stamp ||
+      data.generation !== stamp ||
+      !$('scanPanel').open
+    )
+      return;
+    if (!Array.isArray(data.rows)) throw Error('响应缺少扫描记录');
+    scanClock = data.clock;
+    if (offset > 0 && offset >= data.filtered) {
+      scanOffset = Math.max(0, Math.floor((data.filtered - 1) / scanLimit) * scanLimit);
+      return readScans();
+    }
+    $('scanRows').replaceChildren(
+      ...data.rows.map((row) => {
+        const tr = el('tr');
+        tr.append(
+          el('td', '', row.symbol),
+          el('td', '', bots[row.bot] || '—'),
+          el('td', 'decision ' + row.decision, scanNames[row.decision] || row.decision || '—'),
+          el('td', 'reason', row.reason || '—'),
+          el('td', '', utc(row.time).slice(5, 16) || '—'),
+        );
+        const cell = el('td');
+        if (row.trace) {
+          const b = el('button', 'textbtn', '查看链路');
+          b.onclick = () => openScanTrace(row);
+          cell.append(b);
+        } else cell.textContent = '—';
+        tr.append(cell);
+        return tr;
+      }),
+    );
+    text('scanCount', '匹配 ' + fmt(data.filtered, 0) + ' / 共 ' + fmt(data.total, 0) + ' 个合约');
+    text(
+      'scanPage',
+      data.filtered
+        ? '第 ' +
+            (Math.floor(offset / scanLimit) + 1) +
+            ' / ' +
+            Math.ceil(data.filtered / scanLimit) +
+            ' 页'
+        : '',
+    );
+    $('scanPrev').disabled = offset === 0;
+    $('scanNext').disabled = offset + data.rows.length >= data.filtered;
+    $('scanMsg').hidden = Boolean(data.rows.length);
+    text('scanMsg', data.total ? '本次筛选没有匹配的合约。' : '当前时钟尚无扫描记录。');
+  } catch (err) {
+    if (req === scanRequest) {
+      text('scanMsg', '读取清单失败 · ' + err.message);
+      $('scanMsg').hidden = false;
+    }
+  } finally {
+    if (req === scanRequest) scanBusy = false;
+  }
+}
+function changeScanFilter() {
+  ++scanRequest;
+  scanBusy = false;
+  scanOffset = 0;
+  clearTimeout(scanTimer);
+  scanLastRead = Date.now();
+  $('scanRows').replaceChildren();
+  text('scanMsg', '正在读取清单…');
+  $('scanMsg').hidden = false;
+  $('scanPrev').disabled = true;
+  $('scanNext').disabled = true;
+  scanTimer = setTimeout(readScans, 180);
+}
+function renderDetail(e) {
+  const box = $('detail'),
+    id = tid(e);
+  const local = id ? events.filter((r) => tid(r) === id) : [];
+  const prior = remoteTrace?.id === id ? remoteTrace.events : [];
+  const siblings = prior.length
+    ? prior.concat(local.filter((r) => r.seq > prior[prior.length - 1].seq))
+    : local;
+  const key = JSON.stringify([
+    generation,
+    e?.seq,
+    e?.time,
+    e?.kind,
+    id,
+    siblings.length,
+    remoteTrace?.id === id,
+  ]);
+  if (key === detailKey) return;
+  detailKey = key;
+  box.replaceChildren();
+  if (!e) {
+    box.append(el('p', '', '点选节点或事件可查看输入、输出与关联记录。'));
+    return;
+  }
+  box.append(
+    el('h3', '', (e.symbol ? e.symbol + ' · ' : '') + (stageOf(e) || e.kind)),
+    el('small', '', utc(e.time) + ' UTC · ' + (bots[e.bot] || e.bot || '系统')),
+    el('p', '', e.message || e.kind || ''),
+  );
+  if (id) {
+    const line = el('div', 'tracebuttons');
+    for (const x of siblings) {
+      const role = stageOf(x);
+      const b = el('button', '', role);
+      b.setAttribute(
+        'aria-pressed',
+        String(role === stageOf(e) && x.time === e.time && x.kind === e.kind),
+      );
+      b.title = utc(x.time) + ' · ' + (x.message || x.kind || role);
+      b.onclick = () => {
+        selected = x;
+        renderDetail(x);
+      };
+      line.append(b);
+    }
+    box.append(line);
+  }
+  const idx = siblings.findIndex(
+    (x) =>
+      (x.seq === e.seq && x.seq !== undefined) ||
+      (x.time === e.time && stageOf(x) === stageOf(e) && x.kind === e.kind),
+  );
+  const prev = idx > 0 ? siblings[idx - 1] : null;
+  const addRaw = (label, value, open) => {
+    const raw = el('details', 'raw');
+    raw.open = open;
+    raw.append(el('summary', '', label), el('pre', '', JSON.stringify(value, null, 2)));
+    box.append(raw);
+  };
+  if (prev)
+    addRaw(
+      '上游记录 · ' + stageOf(prev),
+      { time: utc(prev.time), message: prev.message, data: prev.data },
+      false,
+    );
+  addRaw(
+    '节点输出 · 原始记录',
+    { trace: e.trace ?? null, kind: e.kind, data: e.data ?? null },
+    true,
+  );
+}
+// The account and tooltip use confirmed samples. The line reveals the received samples
+// on the display clock so several five-minute ticks can arrive in one network response.
+let chartFrame = 0, chartTarget = null, chartTransition = null, chartUpdatedAt = 0;
+
+function chartIndex(points, time) {
+  let lo = 0, hi = points.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (points[mid].time <= time) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo - 1;
+}
+
+function chartView(now) {
+  if (!chartTransition) return chartTarget;
+  const { from, since, duration, path } = chartTransition;
+  const progress = Math.min(1, Math.max(0, (now - since) / duration));
+  if (progress === 1 || reducedMotion.matches || document.hidden) {
+    chartTransition = null;
+    return chartTarget;
+  }
+  const mix = (a, b) => a + (b - a) * progress;
+  const end = mix(from.end, chartTarget.end);
+  const index = Math.max(0, chartIndex(path, end));
+  const left = path[index], right = path[index + 1];
+  let value = left[series];
+  if (chartTarget.end === from.end) value = mix(from.value, chartTarget.value);
+  else if (right && series === 'equity') {
+    value += (right[series] - value) * (end - left.time) / (right.time - left.time);
+  }
+  return { start: mix(from.start, chartTarget.start), end, value,
+    low: mix(from.low, chartTarget.low), high: mix(from.high, chartTarget.high) };
+}
+
+function updateChart(animate, reset = false) {
+  const now = performance.now();
+  const points = (state?.curve || []).filter((p) => finite(p.time) && finite(p[series]));
+  const from = chartView(now);
+  const unchanged = points.length === chartPoints.length && points.every((p, i) =>
+    p.time === chartPoints[i].time && p[series] === chartPoints[i][series]);
+  if (unchanged && !reset && (animate || !chartTransition)) return;
+  chartPoints = points;
+  chartTransition = null;
+  if (!points.length) chartTarget = null;
+  else {
+    let low = Infinity, high = -Infinity;
+    for (const p of points) {
+      low = Math.min(low, p[series]);
+      high = Math.max(high, p[series]);
+    }
+    const pad = low === high ? Math.abs(low) * 0.002 || 1 : (high - low) * 0.12;
+    const last = points.at(-1);
+    chartTarget = { start: points[0].time, end: last.time, value: last[series], low: low - pad, high: high + pad };
+    if (animate && from && last.time >= from.end && !reducedMotion.matches && !document.hidden) {
+      const path = points.slice(chartIndex(points, from.end) + 1);
+      path.unshift({ time: from.end, [series]: from.value });
+      chartTransition = { from, path, since: now, duration: Math.min(950, Math.max(180, now - chartUpdatedAt)) };
+    }
+  }
+  chartUpdatedAt = now;
+  drawChart();
+}
+
+function drawChart() {
+  if (!chartFrame) chartFrame = requestAnimationFrame(paintChart);
+}
+
+function paintChart(now) {
+  chartFrame = 0;
+  const area = $('chartArea'),
+    cn = $('chart'),
+    w = area.clientWidth,
+    h = area.clientHeight;
+  if (!w || !h) return;
+  const d = window.devicePixelRatio || 1;
+  if (cn.width !== Math.round(w * d)) cn.width = Math.round(w * d);
+  if (cn.height !== Math.round(h * d)) cn.height = Math.round(h * d);
+  const ctx = cn.getContext('2d');
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const view = chartView(now), points = chartPoints, empty = !view;
+  $('chartEmpty').hidden = !empty;
+  ctx.font = '10px Segoe UI, sans-serif';
+  const left = 3,
+    right = w - (w < 450 ? 49 : 60),
+    top = 10,
+    bottom = h - 24;
+  const lo = view?.low ?? 0, hi = view?.high ?? 1;
+  const tmin = view?.start ?? 0, tmax = view?.end ?? 1;
+  const px = (t) => (tmax === tmin ? left : left + ((right - left) * (t - tmin)) / (tmax - tmin)),
+    py = (v) => bottom - ((bottom - top) * (v - lo)) / (hi - lo);
+  ctx.strokeStyle = '#2c3337';
+  ctx.fillStyle = '#919c9d';
+  ctx.textAlign = 'left';
+  for (let i = 0; i <= 3; i++) {
+    const y = top + ((bottom - top) * i) / 3;
+    ctx.beginPath();
+    ctx.setLineDash([2, 4]);
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+    if (!empty) ctx.fillText(fmt(hi - ((hi - lo) * i) / 3, 0), right + 6, y + 3);
+  }
+  ctx.setLineDash([]);
+  if (empty) {
+    $('chartTip').hidden = true;
+    return;
+  }
+  const tint = series === 'margin' ? '#64d1ca' : '#c6f782';
+  ctx.beginPath();
+  ctx.save();
+  ctx.rect(left, top, right - left, bottom - top);
+  ctx.clip();
+  ctx.beginPath();
+  let previous;
+  function vertex(time, value) {
+    if (previous === undefined) ctx.moveTo(px(time), py(value));
+    else {
+      if (series === 'margin') ctx.lineTo(px(time), py(previous));
+      ctx.lineTo(px(time), py(value));
+    }
+    previous = value;
+  }
+  // During a transition retain the already drawn tip even when a long replay
+  // changes sampling resolution or a live quote replaces the last minute.
+  const anchor = chartTransition?.from;
+  for (const p of points) {
+    if (p.time >= (anchor?.end ?? tmax)) break;
+    vertex(p.time, p[series]);
+  }
+  if (anchor) {
+    for (const p of chartTransition.path) {
+      if (p.time >= tmax) break;
+      vertex(p.time, p[series]);
+    }
+  }
+  vertex(tmax, view.value);
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = tint;
+  ctx.stroke();
+  ctx.lineTo(px(tmax), bottom);
+  ctx.lineTo(px(tmin), bottom);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, top, 0, bottom);
+  grad.addColorStop(0, tint + '36');
+  grad.addColorStop(1, tint + '00');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+  const dateLabel = (t) => (tmax - tmin > 172800000 ? utc(t).slice(5, 10) : utc(t).slice(11, 16));
+  ctx.fillStyle = '#8e999e';
+  ctx.fillText(dateLabel(tmin), left, h - 5);
+  ctx.textAlign = 'right';
+  ctx.fillText(dateLabel(tmax), right, h - 5);
+  const idx = hover == null ? -1 : chartIndex(points, Math.min(tmax, hover));
+  const p = points[idx], x = px(p?.time ?? tmax), y = py(p ? p[series] : view.value);
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.arc(x, y, 3, 0, Math.PI * 2);
+  ctx.fill();
+  const tip = $('chartTip');
+  tip.hidden = !p;
+  if (p) {
+    tip.textContent = utc(p.time).slice(5, 16) + ' UTC · ' + fmt(p[series]);
+    tip.style.top = Math.max(0, y - 31) + 'px';
+    tip.style.left = Math.max(0, Math.min(w - tip.offsetWidth, x - 36)) + 'px';
+  }
+  if (chartTransition) drawChart();
+}
+function clearEvents() {
+  events = [];
+  after = 0;
+  skipped = 0;
+  latest.clear();
+  seen.clear();
+  activity.clear();
+  selected = null;
+  remoteTrace = null;
+  ++traceRequest;
+  frozen = null;
+  hover = null;
+  detailKey = '';
+  traceStage.clear();
+  handoffs.clear();
+  cancelAnimationFrame(frame);
+  paintHandoffs(performance.now());
+}
+function apply(s, force) {
+  if (!s || typeof s !== 'object' || !('generation' in s)) throw Error('响应缺少模拟状态');
+  const initial = !state;
+  const restart = !initial && (generation !== s.generation || Number(s.cursor)<after ||
+    s.account?.initial!==state.account?.initial || s.mode!==state.mode || s.range!==state.range ||
+    activeScanMinutes(s)!==activeScanMinutes(state) || activeEntryModel(s)!==activeEntryModel(state) ||
+    s.response_model!==state.response_model),
+    staleCursor = restart && after > 0;
+  if (initial || restart) {
+    clearEvents();
+    generation = s.generation;
+  }
+  if (!interacting && (initial || restart || s.mode !== state?.mode)) {
+    mode = s.mode || 'history';
+    range = typeof s.range === 'string' ? s.range : range;
+    speed = s.speed || speed;
+    scanMinutes = activeScanMinutes(s);
+    entryModel = activeEntryModel(s);
+    responseModel = s.response_model || 'baseline';
+  }
+  const batch = (s.events || []).filter((e) => Number(e.seq) > after).sort((a, b) => a.seq - b.seq);
+  skipped += Number(s.skipped) || 0;
+  const animate = !initial && !restart && !force && connected && s.status === 'running';
+  for (const e of batch) {
+    receiveStage(e, animate);
+    events.push(e);
+    after = Math.max(after, Number(e.seq));
+    const k = botOf(e) + '|' + stageOf(e);
+    latest.set(k, e);
+    seen.set(k, (seen.get(k) || 0) + 1);
+    if (!activity.has(k)) activity.set(k, new Map());
+    const buckets = activity.get(k),
+      bin = Math.floor(e.time / pulseInterval(s, botOf(e)));
+    buckets.set(bin, (buckets.get(bin) || 0) + 1);
+    if (buckets.size > 60) for (const t of buckets.keys()) if (t < bin - 24) buckets.delete(t);
+  }
+  if (handoffs.size && !frame) paintHandoffs(performance.now());
+  if (events.length > 12000) events.splice(0, events.length - 12000);
+  after = Math.max(after, Number(s.cursor) || 0);
+  state = s;
+  connected = true;
+  networkError = '';
+  controlBar();
+  renderAccount();
+  renderDiagram();
+  if (cloudView) cloudDesk.render(s);
+  if ((batch.length && !frozen) || initial || restart || !events.length) renderEvents();
+  updateChart(animate, initial || restart || force);
+  text('scanScope', s.mode === 'live'
+    ? (s.protected_live ? '本轮策略记录的观察合约' : '旧会话记录的合约目录')
+    : '截至回放时钟的过去 24 小时');
+  const variant = entryVariants[activeEntryModel(s)];
+  const cadence = variant?.rule ?? ([15, 60].includes(Number(s.scan_minutes))
+    ? '加密合约每 ' + scanLabel(activeScanMinutes(s)) + ' 检查入场信号。' : '旧服务未报告加密扫描周期。');
+  text('scanCadence', cadence + '能源与金属合约在每日收盘后（UTC 00:00）判断。' +
+    (s.response_model === 'commodity_half' ? '能源金属入场时复核最近一小时的量价，确认偏弱时将新单风险预算减半。' : ''));
+  if (initial || restart) resetScans();
+  if ($('scanPanel').open && !scanBusy && s.clock !== scanClock && Date.now() - scanLastRead > 3500)
+    readScans();
+  if (staleCursor) queueMicrotask(() => resync());
+}
+let pollHandle = 0,
+  requestNumber = 0,
+  pollEpoch = 0;
+async function read(force = false) {
+  const request = ++requestNumber;
+  try {
+    const r = await fetch('/api/state?after=' + (force ? 0 : after), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) throw Error('HTTP ' + r.status);
+    const body = await r.json();
+    if (request !== requestNumber) return;
+    apply(body, force);
+  } catch (err) {
+    if (request !== requestNumber) return;
+    connected = false;
+    networkError = (cloudView ? '无法读取云端工作台 · ' : '无法连接本地模拟服务 · ') + err.message;
+    controlBar();
+  }
+}
+async function resync() {
+  clearEvents();
+  await read(true);
+}
+async function poll() {
+  const epoch = pollEpoch;
+  await read();
+  if (epoch === pollEpoch && !busy) {
+    clearTimeout(pollHandle);
+    pollHandle = setTimeout(poll, cloudView ? 3500 : state?.status === 'running' ? 650 : 1300);
+  }
+}
+async function control(action) {
+  if (mode === 'live' && state?.protected_live !== true) {
+    location.assign($('protectedLedger').href);
+    return;
+  }
+  if (busy || (['start', 'reset'].includes(action) && !canStartStrategy(state, entryModel))) return;
+  busy = true;
+  ++pollEpoch;
+  actionError = '';
+  controlBar();
+  clearTimeout(pollHandle);
+  ++requestNumber;
+  try {
+    const res = await fetch('/api/control', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, mode, range, speed: Number(speed),
+        ...(state?.scan_minutes != null && { scan_minutes: scanMinutes }),
+        ...(state?.response_models && { response_model: responseModel }),
+        ...(state?.entry_model != null && { entry_model: entryModel }) }),
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) {
+      const msg = await res.text();
+      throw Error(msg.slice(0, 250) || 'HTTP ' + res.status);
+    }
+    if (['start', 'reset'].includes(action)) {
+      clearEvents();
+      interacting = false;
+    }
+    await read();
+  } catch (err) {
+    actionError = '操作失败 · ' + err.message;
+  } finally {
+    busy = false;
+    controlBar();
+    clearTimeout(pollHandle);
+    pollHandle = setTimeout(poll, 500);
+  }
+}
+for (const id of ['history', 'live'])
+  $(id).onclick = () => {
+    if (id === 'live' && state?.protected_live !== true) {
+      location.assign($('protectedLedger').href);
+      return;
+    }
+    mode = id;
+    interacting = true;
+    if (id === 'live') {
+      scanMinutes = 60;
+      entryModel = 'adaptive_short';
+      responseModel = 'baseline';
+      if (state?.mode !== 'live' || state?.status !== 'running') {
+        control('start');
+        return;
+      }
+    }
+    controlBar();
+  };
+$('scanPanel').ontoggle = () => {
+  if ($('scanPanel').open) readScans();
+  else {
+    ++scanRequest;
+    clearTimeout(scanTimer);
+    scanBusy = false;
+  }
+};
+$('scanQuery').oninput = changeScanFilter;
+$('scanFilter').onchange = changeScanFilter;
+$('scanRefresh').onclick = readScans;
+$('scanPrev').onclick = () => {
+  scanOffset = Math.max(0, scanOffset - scanLimit);
+  readScans();
+};
+$('scanNext').onclick = () => {
+  scanOffset += scanLimit;
+  readScans();
+};
+$('range').onchange = (e) => {
+  range = e.target.value;
+  interacting = true;
+  controlBar();
+};
+$('scanMinutes').onchange = (e) => {
+  entryModel = e.target.value;
+  scanMinutes = Object.hasOwn(entryVariants, entryModel) ? 60 : activeScanMinutes(state);
+  interacting = true;
+  controlBar();
+};
+$('responseModel').onchange = (e) => {
+  responseModel = e.target.value;
+  interacting = true;
+  controlBar();
+};
+$('speed').onchange = (e) => {
+  speed = Number(e.target.value);
+  interacting = true;
+  if (
+    state?.mode === 'history' &&
+    mode === state.mode && scanMinutes === activeScanMinutes(state) && entryModel === activeEntryModel(state) &&
+    range === state.range && responseModel === (state.response_model || 'baseline') &&
+    ['running', 'paused'].includes(state.status)
+  )
+    control('speed');
+};
+$('primary').onclick = () => control($('primary').dataset.action);
+$('reset').onclick = () => mode === 'live' && state?.mode === 'live' && state.protected_live
+  ? read(true) : control('reset');
+$('botFilter').onchange = (e) => filterChange(e.target.value, filterStage, true);
+$('clearFilters').onclick = () => filterChange('', '', true);
+$('older').onclick = () => {
+  frozen = frozen ? null : events.slice();
+  renderEvents();
+};
+$('canvasLeft').onclick = () => $('diagramViewport').scrollBy({ left: -250, behavior: scrollBehavior() });
+$('canvasRight').onclick = () => $('diagramViewport').scrollBy({ left: 250, behavior: scrollBehavior() });
+$('diagramViewport').onscroll = renderDiagram;
+for (const b of document.querySelectorAll('[data-series]'))
+  b.onclick = () => {
+    series = b.dataset.series;
+    hover = null;
+    for (const n of document.querySelectorAll('[data-series]'))
+      n.setAttribute('aria-pressed', String(series === n.dataset.series));
+    updateChart(false, true);
+  };
+$('chart').onpointermove = (e) => {
+  if (!chartPoints.length) return;
+  const rect = $('chart').getBoundingClientRect(),
+    frac = Math.max(
+      0,
+      Math.min(1, (e.clientX - rect.left - 3) / (rect.width - (rect.width < 450 ? 52 : 63))),
+    );
+  const view = chartView(performance.now());
+  const target = view.start + (view.end - view.start) * frac;
+  const index = Math.max(0, chartIndex(chartPoints, target));
+  const before = chartPoints[index], next = chartPoints[index + 1];
+  hover = next && next.time <= view.end && next.time-target < target-before.time ? next.time : before.time;
+  drawChart();
+};
+$('chart').onpointerleave = () => {
+  hover = null;
+  drawChart();
+};
+$('chart').onkeydown = (e) => {
+  if (['ArrowLeft', 'ArrowRight'].includes(e.key) && chartPoints.length) {
+    e.preventDefault();
+    const index = Math.max(
+      0,
+      Math.min(
+        chartPoints.length - 1,
+        chartIndex(chartPoints, hover ?? chartTarget.end) + (e.key === 'ArrowLeft' ? -1 : 1),
+      ),
+    );
+    chartTransition = null;
+    hover = chartPoints[index].time;
+    drawChart();
+  }
+};
+new ResizeObserver(() => {
+  drawWires();
+  renderDiagram();
+}).observe($('diagram'));
+new ResizeObserver(drawChart).observe($('chartArea'));
+reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) drawChart(); });
+diagramInit();
+controlBar();
+renderAccount();
+renderDiagram();
+renderEvents();
+drawChart();
+poll();
+
+}
+function watchLedger(root,dialog){
 'use strict';
 
-const $ = (id) => document.getElementById(id);
+const $ = (id) => root.getElementById(id);
 const books = { crypto: '加密', commodity: '能源与金属', equity: '美股业绩' };
 const kinds = { STOP_MARKET: '止损市价', TAKE_PROFIT_MARKET: '止盈市价', MARKET: '策略市价平仓' };
 const states = { NEW: '已挂', FILLED: '已成交', CANCELED: '已撤销' };
@@ -1799,6 +4830,7 @@ function render(data) {
 }
 
 async function poll() {
+  if (!dialog.open) {window.setTimeout(poll,1500);return;}
   try {
     const response = await protectedFetch('state', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('HTTP ' + response.status);
