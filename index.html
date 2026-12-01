@@ -1367,9 +1367,11 @@ footer {
 .owner-menu{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1rem 0}.owner-menu button{font:inherit;cursor:pointer}
 #events{max-height:32rem;overflow:auto}#events p{margin:.55em 0}.event-time{font-variant-numeric:tabular-nums}
 @media(max-width:38rem){#gate{margin:12vh 1rem}}
+#auth-frame{width:100%;height:420px;border:0;display:block}#gate[hidden],#account[hidden],#gate [hidden]{display:none}
 </style>
 <main id="gate"><small>QUANTBOT</small><h1>模拟账户管理</h1><p>币安实时行情 · 加密永续 / 能源与金属 · 共用保证金</p>
-<button hidden id="signin">登录模拟账户</button><p id="notice" role="status">管理服务正在部署。</p></main>
+<div id="auth-slot"></div><p id="notice" role="status">正在连接模拟账户…</p><button hidden id="retry">重新连接</button><button hidden id="cancel">返回账户</button></main>
+<div id="account" hidden></div>
 <template id="paper-view">
     <header class="top"><div class="shell toprow">
       <a class="brand" href="#overview"><i class="logo" aria-hidden="true"><b></b><b></b><b></b><b></b></i>QuantBot</a>
@@ -1382,7 +1384,7 @@ footer {
         <h1>实时保护账户</h1>
         <p class="subtitle">加密永续、能源与金属合约共用起始资金 1,000 U。这里显示模拟账户的持仓与保护单。</p>
       </div><div class="clock"><span>账本读取时间 · UTC</span><time id="readTime">—</time></div></div>
-      <div class="owner-menu"><a id="password-link">修改密码</a><button id="signout">退出登录</button></div>
+      <div class="owner-menu"><button id="password-link">修改密码</button><button id="signout">退出登录</button></div>
           <details class="panel" id="scans-toggle"><summary>扫描与决策</summary><button id="refresh-scans">刷新扫描记录</button><section id="events"></section></details><div class="alert" id="warning" role="status" hidden></div>
       <div class="metrics" aria-label="保护概况">
         <article><h2>开放仓位</h2><strong id="positionCount">—</strong></article>
@@ -1426,19 +1428,71 @@ const el = id => document.getElementById(id);
 let token = "";
 const encode64 = bytes => btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
 
-async function authorize() {
-  const verifier = encode64(crypto.getRandomValues(new Uint8Array(32)));
-  sessionStorage.setItem("qb-verifier",verifier);
-  const challenge = encode64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));
-  location.assign(apiOrigin+"/pages/start?challenge="+challenge);
+let verifier = "";
+let monitoring = false;
+
+async function openForm(mode="login") {
+  const proof = encode64(crypto.getRandomValues(new Uint8Array(32)));
+  verifier = proof;
+  el("gate").hidden = false;
+  el("account").hidden = true;
+  el("cancel").hidden = !token;
+  el("retry").hidden = true;
+  el("notice").textContent = "正在连接…";
+  const challenge = encode64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(proof))));
+  if (proof !== verifier) return;
+  const frame = document.createElement("iframe");
+  frame.id = "auth-frame";
+  frame.title = "模拟账户身份验证";
+  frame.referrerPolicy = "no-referrer";
+  frame.setAttribute("sandbox","allow-same-origin allow-scripts allow-forms");
+  frame.src = apiOrigin+"/"+mode+"?embed="+encodeURIComponent(challenge);
+  el("auth-slot").replaceChildren(frame);
+  window.setTimeout(()=>{
+    if (verifier === proof && el("notice").textContent === "正在连接…")
+      showError("暂时无法连接登录服务，请重试。");
+  },15000);
+}
+
+function showError(message) {
+  el("notice").textContent = message;
+  el("retry").hidden = false;
+}
+
+async function exchange(code,proof) {
+  const resp = await fetch(apiOrigin+"/api/pages/token",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({code,verifier:proof}),credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000)});
+  if (!resp.ok) throw new Error("登录验证已过期，请重新连接。");
+  token = (await resp.json()).token;
+  showAccount();
+}
+
+function showAccount() {
+  verifier = "";
+  el("auth-slot").replaceChildren();
+  el("gate").hidden = true;
+  el("account").hidden = false;
+  if (monitoring) return;
+  el("account").append(el("paper-view").content.cloneNode(true));
+  el("password-link").onclick = ()=>openForm("password");
+  el("scans-toggle").ontoggle = ()=>{if(el("scans-toggle").open) showScans();};
+  el("refresh-scans").onclick = showScans;
+  el("signout").onclick = async ()=>{
+    try {
+      const r = await protectedFetch("logout",{method:"POST"});
+      if (!r.ok) throw new Error();
+      location.reload();
+    } catch { el("signout").textContent="退出失败，点击重试"; }
+  };
+  monitoring = true;
+  watchAccount();
 }
 
 async function protectedFetch(route, options={}) {
   const headers = {Authorization:"Bearer "+token};
   const response = await fetch(apiOrigin+"/api/pages/"+route,{...options,headers,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
-  if (response.status === 401) {
-    token = "";
-    location.replace(location.pathname);
+  if (response.status === 401 && !verifier && headers.Authorization === "Bearer "+token) {
+    location.reload();
     throw new Error("请重新登录");
   }
   return response;
@@ -1474,36 +1528,34 @@ async function showScans() {
 }
 
 async function init() {
-  const code = new URLSearchParams(location.hash.slice(1)).get("code");
-  const verifier = sessionStorage.getItem("qb-verifier");
-  el("signin").hidden = false;
-  el("signin").onclick = () => authorize().catch(()=>el("notice").textContent="无法开始登录，请使用系统浏览器打开。");
-  el("notice").textContent = "";
-  if (!code) return;
-  history.replaceState(null,"",location.pathname);
-  sessionStorage.removeItem("qb-verifier");
-  try {
-    const resp = await fetch(apiOrigin+"/api/pages/token",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({code,verifier}),credentials:"omit",referrerPolicy:"no-referrer"});
-    if (!resp.ok) throw new Error();
-    token = (await resp.json()).token;
-    const view = el("paper-view").content.cloneNode(true);
-    el("gate").remove();
-    document.body.appendChild(view);
-    el("password-link").href = apiOrigin+"/password";
-    el("scans-toggle").ontoggle = ()=>{if(el("scans-toggle").open) showScans();};
-    el("refresh-scans").onclick = showScans;
-    el("signout").onclick = async ()=>{
-      try {
-        const r = await protectedFetch("logout",{method:"POST"});
-        if (!r.ok) throw new Error();
-        token=""; location.replace(location.pathname);
-      } catch { el("signout").textContent="退出失败，点击重试"; }
-    };
-    watchAccount();
-  } catch { if (el("notice")) el("notice").textContent = "登录已过期，请重新登录。"; }
+  el("retry").onclick = ()=>openForm(token ? "password" : "login");
+  el("cancel").onclick = showAccount;
+  window.addEventListener("message",async event=>{
+    const frame = el("auth-frame");
+    if (!frame || event.source !== frame.contentWindow || event.origin !== apiOrigin || !verifier) return;
+    const msg = event.data;
+    if (msg?.type === "quantbot-size" && Number.isFinite(msg.height)) {
+      frame.style.height = Math.max(210,Math.min(1050,msg.height+12))+"px";
+      el("notice").textContent = "";
+      el("retry").hidden = true;
+    }
+    if (msg?.type === "quantbot-grant" && /^[A-Za-z0-9_-]{43}$/.test(msg.code)) {
+      try { await exchange(msg.code,verifier); }
+      catch { showError("登录验证未完成，请重新连接。"); }
+    }
+  });
+  const legacyCode = new URLSearchParams(location.hash.slice(1)).get("code");
+  if (legacyCode) {
+    history.replaceState(null,"",location.pathname);
+    const oldProof = sessionStorage.getItem("qb-verifier");
+    sessionStorage.removeItem("qb-verifier");
+    if (oldProof) {
+      try { await exchange(legacyCode,oldProof); return; } catch { /* Fall through to the embedded form. */ }
+    }
+  }
+  await openForm();
 }
-init();
+init().catch(()=>showError("无法加载登录表单，请重新连接。"));
 
 function watchAccount(){
 'use strict';
