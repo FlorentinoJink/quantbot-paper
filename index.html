@@ -3068,7 +3068,7 @@ function initWorkflow() {
   const descriptions = {
     crypto:[
       ["币安 USDT 永续合约目录、上市时间和行情","本轮符合扫描条件的加密合约"],
-      ["候选合约的价格、成交与标记价数据","供策略判断的趋势与风险特征"],
+      ["新挂牌合约的行情、成熟币的已收盘日线","新币因子、成熟币的波动收缩与通道突破"],
       ["候选信号及策略筛选条件","入场意向或跳过原因"], ...common],
     commodity:[
       ["币安永续合约目录、能源与金属合约分类","本轮可观察的商品合约"],
@@ -3116,7 +3116,7 @@ function initWorkflow() {
   return state=>{
     const stage = stages[selected][0];
     const latest = state.stages?.[book+"|"+stage]?.latest;
-    const orders = state.demo.recent.filter(r=>r.book===book);
+    const orders = state.demo.recent.filter(r=>r.book===book || (book==="crypto" && r.book==="mature"));
     const row = orders[0];
     let value = latest ? [latest.symbol,latest.message].filter(Boolean).join(" · ") : "本次监控尚无此节点事件";
     if (stage==="Executor") value = row ? [row.symbol, row.order_id ? "币安订单 "+row.order_id : "委托意向", row.note || row.phase].join(" · ") : "尚无该体系的币安模拟盘委托";
@@ -3199,7 +3199,7 @@ async function protectedFetch(route, options={}) {
 }
 
 let latestState, paintMap, pendingGate=false, gateBarrier=0, ledgerRoot;
-const phases={new:"待提交",opening:"待成交确认",protecting:"挂保护单",active:"持仓中",closing:"平仓中",closed:"已平仓",skipped:"跳过",conflict:"待对账"};
+const phases={reserved:"已预留，等待到场",new:"待提交",opening:"待成交确认",protecting:"挂保护单",active:"持仓中",closing:"平仓中",closed:"已平仓",skipped:"跳过",conflict:"待对账"};
 function renderDemo(s){
   latestState=s;
   paintMap(s);
@@ -3211,10 +3211,12 @@ function renderDemo(s){
   }
   const age=Date.now()-d.asof;
   el("exchangeScope").textContent=({running:"监听策略信号",waiting:"等待交易所",stale:"执行器心跳过期",off:"执行器关闭"}[d.status]||d.status);
-  el("exchangeHealth").textContent=[d.error,d.asof?"币安账户更新 "+new Date(d.asof).toISOString().slice(11,19)+" UTC":"尚无账户快照",age>60000?"账户数据待更新":""].filter(Boolean).join(" · ");
+  const review=d.mature_review && d.mature_review.day===s.mature_scan?.day ? d.mature_review.result : "";
+  el("exchangeHealth").textContent=[d.error,d.asof?"币安账户更新 "+new Date(d.asof).toISOString().slice(11,19)+" UTC":"尚无账户快照",age>60000?"账户数据待更新":"",review].filter(Boolean).join(" · ");
   el("exchangeRows").replaceChildren(...d.recent.map(r=>{
     const tr=document.createElement("tr");
-    for (const v of [r.order_id||"—",r.symbol,r.book==="crypto"?"加密":"能源与金属",phases[r.phase]||r.phase,r.filled??"—",r.stop,r.target??"策略动态退出",r.note||"—"]) tr.insertCell().textContent=v;
+    const bookName={crypto:"加密 · 新挂牌",mature:"加密 · 成熟币",commodity:"能源与金属"}[r.book] || r.book;
+    for (const v of [r.order_id||"—",r.symbol,bookName,phases[r.phase]||r.phase,r.filled??"—",r.stop,r.target??"策略动态退出",r.note||"—"]) tr.insertCell().textContent=v;
     return tr;
   }));
   el("exchangeEmpty").hidden=!!d.recent.length;
@@ -3674,7 +3676,7 @@ function renderAccount() {
       : price(p.mark);
     const parts = [
       p.symbol,
-      bots[p.bot] || p.bot,
+      p.sleeve === 'mature' ? '加密 · 成熟币' : bots[p.bot] || p.bot,
       long ? '多' : '空',
       fmt(p.qty, Math.abs(p.qty) < 1 ? 6 : 3),
       price(p.entry),
@@ -4469,7 +4471,15 @@ function apply(s, force) {
   const variant = entryVariants[activeEntryModel(s)];
   const cadence = variant?.rule ?? ([15, 60].includes(Number(s.scan_minutes))
     ? '加密合约每 ' + scanLabel(activeScanMinutes(s)) + ' 检查入场信号。' : '旧服务未报告加密扫描周期。');
-  text('scanCadence', cadence + '能源与金属合约在每日收盘后（UTC 00:00）判断。' +
+  const mature = s.mature_scan;
+  if (cloudView && mature?.day) {
+    const stamp = new Date(mature.day).toISOString().slice(0,10);
+    const late = Date.now() - mature.heartbeat > 360000 || Date.now() - mature.day >= 86700000;
+    text('scanScope', '成熟币 '+mature.scanned+' 个 · 候选 '+mature.candidates+' 个 · '+stamp+' UTC'+
+      (late ? ' · 待更新' : mature.status !== '运行中' ? ' · '+mature.status : ''));
+  }
+  text('scanCadence', cadence + (mature ? '成熟币每周重选，每日 UTC 00:00 用收盘日线确认突破。' : '') +
+    '能源与金属合约在每日收盘后（UTC 00:00）判断。' +
     (s.response_model === 'commodity_half' ? '能源金属入场时复核最近一小时的量价，确认偏弱时将新单风险预算减半。' : ''));
   if (initial || restart) resetScans();
   if ($('scanPanel').open && !scanBusy && s.clock !== scanClock && Date.now() - scanLastRead > 3500)
